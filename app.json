@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "My Diet",
+    "name": "Moja dietka",
     "slug": "my-diet-mobile-app",
     "scheme": "mydiet",
     "version": "1.0.0",
@@ -14,7 +14,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nikoladlubacz.my-diet-mobile-app"
+      "bundleIdentifier": "com.nikoladlubacz.mojadietka"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,7 +22,7 @@
         "backgroundColor": "#ffffff"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.nikoladlubacz.mydietmobileapp"
+      "package": "com.nikoladlubacz.mojadietka"
     },
     "plugins": [
       "expo-router",
