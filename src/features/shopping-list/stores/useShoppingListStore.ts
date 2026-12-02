@@ -9,6 +9,7 @@ interface ShoppingListStore {
   updateList: (listId: string, name: string, dates: string[], items: ShoppingListItem[]) => void;
   removeList: (listId: string) => void;
   toggleItem: (listId: string, itemId: string) => void;
+  updateItem: (listId: string, itemId: string, changes: Pick<ShoppingListItem, 'product' | 'weight'>) => void;
 }
 
 export const useShoppingListStore = create<ShoppingListStore>()(
@@ -67,6 +68,22 @@ export const useShoppingListStore = create<ShoppingListStore>()(
               ...list,
               items: list.items.map((item) =>
                 item.id === itemId ? { ...item, isChecked: !item.isChecked } : item
+              ),
+            };
+          }),
+        }));
+      },
+      updateItem: (listId, itemId, changes) => {
+        set((state) => ({
+          lists: state.lists.map((list) => {
+            if (list.id !== listId) {
+              return list;
+            }
+
+            return {
+              ...list,
+              items: list.items.map((item) =>
+                item.id === itemId ? { ...item, ...changes } : item
               ),
             };
           }),

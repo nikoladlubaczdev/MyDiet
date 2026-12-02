@@ -1,9 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { usePlanStore } from '@/features/plan/stores/usePlanStore';
 import { createShoppingListItems } from '../services/createShoppingList';
 import { useShoppingListStore } from '../stores/useShoppingListStore';
+import type { ShoppingListItem } from '../types/shoppingList';
 
 const WEEK_DAYS = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
 const MONTHS = [
@@ -59,6 +62,9 @@ export function ShoppingListScreen() {
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
   const [editingListId, setEditingListId] = useState<string | null>(null);
   const [listToDeleteId, setListToDeleteId] = useState<string | null>(null);
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const [editProduct, setEditProduct] = useState('');
+  const [editWeight, setEditWeight] = useState('');
   const didLongPressList = useRef(false);
   const [visibleMonth, setVisibleMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
@@ -69,6 +75,7 @@ export function ShoppingListScreen() {
   const updateList = useShoppingListStore((state) => state.updateList);
   const removeList = useShoppingListStore((state) => state.removeList);
   const toggleItem = useShoppingListStore((state) => state.toggleItem);
+  const updateItem = useShoppingListStore((state) => state.updateItem);
   const { recipes } = useRecipes();
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
   const selectedList = lists.find((list) => list.id === selectedListId);
@@ -156,9 +163,29 @@ export function ShoppingListScreen() {
     setListToDeleteId(null);
   };
 
+  const handleOpenItemEdit = (item: ShoppingListItem) => {
+    setEditProduct(item.product);
+    setEditWeight(String(item.weight));
+    setEditingItemId(item.id);
+  };
+
+  const handleSaveItem = () => {
+    const weight = Number(editWeight.replace(',', '.'));
+    const product = editProduct.trim();
+
+    if (!selectedList || !editingItemId || !product || !Number.isFinite(weight) || weight <= 0) {
+      return;
+    }
+
+    updateItem(selectedList.id, editingItemId, { product, weight });
+    setEditingItemId(null);
+  };
+
   if (selectedList) {
     const checkedItems = selectedList.items.filter((item) => item.isChecked).length;
-
+    const sortedItems = [...selectedList.items].sort(
+      (firstItem, secondItem) => Number(firstItem.isChecked) - Number(secondItem.isChecked)
+    );
     return (
       <View className="flex-1 bg-emerald-50">
         <View className="border-b border-emerald-200 bg-white px-4 pb-3 pt-4">
@@ -196,40 +223,103 @@ export function ShoppingListScreen() {
             </View>
           ) : (
             <View className="overflow-hidden rounded-2xl bg-white">
-              {selectedList.items.map((item) => (
-                <Pressable
+              {sortedItems.map((item) => (
+                <View
                   key={item.id}
-                  onPress={() => toggleItem(selectedList.id, item.id)}
-                  className="flex-row items-center gap-3 border-b border-emerald-100 px-4 py-4"
-                  accessible={true}
-                  accessibilityRole="checkbox"
-                  accessibilityLabel={`${item.product}, ${item.weight} ${item.unit}`}
-                  accessibilityState={{ checked: item.isChecked }}
+                  className="flex-row items-center border-b border-emerald-100"
                 >
-                  <View
-                    className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
-                      item.isChecked
-                        ? 'border-emerald-600 bg-emerald-600'
-                        : 'border-slate-300 bg-white'
-                    }`}
+                  <Pressable
+                    onPress={() => toggleItem(selectedList.id, item.id)}
+                    className="flex-1 flex-row items-center gap-3 px-4 py-4"
+                    accessible={true}
+                    accessibilityRole="checkbox"
+                    accessibilityLabel={`${item.product}, ${item.weight} ${item.unit}`}
+                    accessibilityState={{ checked: item.isChecked }}
                   >
-                    {item.isChecked && <Text className="font-bold text-white">✓</Text>}
-                  </View>
-                  <Text
-                    className={`flex-1 text-base ${
-                      item.isChecked ? 'text-slate-400 line-through' : 'text-slate-800'
-                    }`}
+                    <View
+                      className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
+                        item.isChecked
+                          ? 'border-emerald-600 bg-emerald-600'
+                          : 'border-slate-300 bg-white'
+                      }`}
+                    >
+                      {item.isChecked && <Text className="font-bold text-white">✓</Text>}
+                    </View>
+                    <Text
+                      className={`flex-1 text-base ${
+                        item.isChecked ? 'text-slate-400 line-through' : 'text-slate-800'
+                      }`}
+                    >
+                      {item.product}
+                    </Text>
+                    <Text className="font-semibold text-emerald-900">
+                      {item.weight} {item.unit}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={() => handleOpenItemEdit(item)}
+                    className="px-3 py-4"
+                    accessible={true}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Edytuj ${item.product}`}
                   >
-                    {item.product}
-                  </Text>
-                  <Text className="font-semibold text-emerald-900">
-                    {item.weight} {item.unit}
-                  </Text>
-                </Pressable>
+                    <Ionicons name="create-outline" size={16} color="#94a3b8" />
+                  </Pressable>
+                </View>
               ))}
             </View>
           )}
         </ScrollView>
+
+        <Modal
+          visible={editingItemId !== null}
+          transparent={true}
+          animationType="fade"
+          onRequestClose={() => setEditingItemId(null)}
+        >
+          <View className="flex-1 items-center justify-center bg-black/40 px-6">
+            <View className="w-full rounded-2xl bg-white p-5">
+              <Text className="text-lg font-bold text-emerald-900">Edytuj produkt</Text>
+              <Text className="mt-4 text-sm font-semibold text-slate-600">Nazwa</Text>
+              <TextInput
+                value={editProduct}
+                onChangeText={setEditProduct}
+                className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
+                accessibilityLabel="Nazwa produktu"
+              />
+              <Text className="mt-4 text-sm font-semibold text-slate-600">
+                Ilość ({selectedList.items.find((item) => item.id === editingItemId)?.unit})
+              </Text>
+              <TextInput
+                value={editWeight}
+                onChangeText={setEditWeight}
+                keyboardType="decimal-pad"
+                className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
+                accessibilityLabel="Ilość produktu"
+              />
+              <View className="mt-5 flex-row justify-end gap-3">
+                <Pressable
+                  onPress={() => setEditingItemId(null)}
+                  className="rounded-xl px-4 py-3"
+                  accessible={true}
+                  accessibilityRole="button"
+                  accessibilityLabel="Anuluj edycję produktu"
+                >
+                  <Text className="font-semibold text-slate-500">Anuluj</Text>
+                </Pressable>
+                <Pressable
+                  onPress={handleSaveItem}
+                  className="rounded-xl bg-emerald-600 px-4 py-3"
+                  accessible={true}
+                  accessibilityRole="button"
+                  accessibilityLabel="Zapisz produkt"
+                >
+                  <Text className="font-bold text-white">Zapisz</Text>
+                </Pressable>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
     );
   }
@@ -238,7 +328,12 @@ export function ShoppingListScreen() {
     <View className="flex-1 bg-emerald-50">
       <ScrollView className="flex-1 px-4 py-4">
         <Pressable
-          onPress={() => setIsCalendarVisible(true)}
+          onPress={() => {
+            const today = new Date();
+            setSelectedDates([]);
+            setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+            setIsCalendarVisible(true);
+          }}
           className="mb-4 items-center rounded-2xl bg-emerald-600 px-4 py-4"
           accessible={true}
           accessibilityRole="button"
@@ -358,13 +453,14 @@ export function ShoppingListScreen() {
 
                 const dateKey = toDateKey(date);
                 const isSelected = selectedDates.includes(dateKey);
+                const isToday = dateKey === toDateKey(new Date());
 
                 return (
                   <View key={dateKey} className="w-[14.285%] items-center py-1">
                     <Pressable
                       onPress={() => handleToggleDate(date)}
                       className={`h-10 w-10 items-center justify-center rounded-full ${
-                        isSelected ? 'bg-emerald-600' : 'bg-transparent'
+                        isSelected ? 'bg-emerald-600' : isToday ? 'bg-emerald-100' : 'bg-transparent'
                       }`}
                       accessible={true}
                       accessibilityRole="button"
@@ -375,7 +471,7 @@ export function ShoppingListScreen() {
                     >
                       <Text
                         className={`text-sm ${
-                          isSelected ? 'font-bold text-white' : 'text-slate-700'
+                        isSelected ? 'font-bold text-white' : isToday ? 'font-bold text-emerald-700' : 'text-slate-700'
                         }`}
                       >
                         {date.getDate()}
