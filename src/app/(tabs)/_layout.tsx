@@ -1,5 +1,6 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { Tabs } from 'expo-router';
+import { Link, Tabs } from 'expo-router';
+import { Pressable } from 'react-native';
 
 export default function TabLayout() {
     return (
@@ -7,6 +8,13 @@ export default function TabLayout() {
             initialRouteName="plan"
             screenOptions={{
                 tabBarActiveTintColor: 'blue',
+                headerRight: () => (
+                    <Link href="/settings" asChild>
+                        <Pressable hitSlop={12} className="mr-4">
+                            <FontAwesome name="cog" color="#973112" size={22} />
+                        </Pressable>
+                    </Link>
+                ),
             }}
         >
             <Tabs.Screen

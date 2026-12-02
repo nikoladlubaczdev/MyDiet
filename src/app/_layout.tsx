@@ -7,12 +7,14 @@ import { Stack } from 'expo-router';
 import LoginScreen from '../features/auth/screens/LoginScreen';
 import { subscribeToAuthChanges } from '../features/auth/services/authService';
 import { useAuthStore } from '../features/auth/stores/useAuthStore';
+import { useHouseholdSync } from '../features/household/hooks/useHouseholdSync';
 
 export default function RootLayout() {
     const status = useAuthStore((state) => state.status);
     const setUser = useAuthStore((state) => state.setUser);
 
     useEffect(() => subscribeToAuthChanges(setUser), [setUser]);
+    useHouseholdSync();
 
     if (status === 'loading') {
         return (
@@ -44,7 +46,7 @@ export default function RootLayout() {
                     },
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                {/* <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} /> */}
+                <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} />
             </Stack>
             <StatusBar style="auto" />
         </>
