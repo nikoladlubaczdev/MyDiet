@@ -1,4 +1,4 @@
-# MyDiet - Product Requirements Document (PRD)
+# Moja dietka - Product Requirements Document (PRD)
 
 **Version:** 1.0 MVP  
 **Date:** 15 May 2026  
@@ -9,7 +9,7 @@
 
 ## 1. Executive Summary
 
-**MyDiet** to prywatna mobilna aplikacja na iPhone dla dwuosobowego gospodarstwa domowego, której celem jest uproszczenie planowania tygodniowych posiłków i automatyzacja generowania listy zakupów. Aplikacja łączy w jednym miejscu bazę przepisów od dietetyka, wspólny plan żywieniowy oraz synchronizowaną w czasie rzeczywistym listę zakupów.
+**Moja dietka** to prywatna mobilna aplikacja na iPhone dla dwuosobowego gospodarstwa domowego, której celem jest uproszczenie planowania tygodniowych posiłków i automatyzacja generowania listy zakupów. Aplikacja łączy w jednym miejscu bazę przepisów od dietetyka, wspólny plan żywieniowy oraz synchronizowaną w czasie rzeczywistym listę zakupów.
 
 **Kluczowa wartość MVP:** Użytkownicy mogą w ciągu kilku minut zaplanować posiłki na cały tydzień dla dwóch osób i automatycznie wygenerować praktyczną listę zakupów z posortowanymi składnikami.
 
@@ -1332,7 +1332,7 @@ MVP jest gotowe do użycia gdy spełnia następujące warunki:
 
 ## Podsumowanie
 
-MyDiet MVP to kompletna, funkcjonalna aplikacja do planowania posiłków dla 2-osobowego gospodarstwa domowego. Jej główna wartość to:
+Moja dietka MVP to kompletna, funkcjonalna aplikacja do planowania posiłków dla 2-osobowego gospodarstwa domowego. Jej główna wartość to:
 
 1. **Szybkie planowanie** - Dodaj przepisy na cały tydzień w kilka minut
 2. **Automatyzacja zakupów** - Lista zakupów generuje się automatycznie z zsumowanymi składnikami

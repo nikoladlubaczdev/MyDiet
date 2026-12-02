@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Moja dietka",
-    "slug": "my-diet-mobile-app",
-    "scheme": "mydiet",
+    "slug": "moja-dietka",
+    "scheme": "mojadietka",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
