@@ -15,6 +15,7 @@ interface ShoppingListStore {
   removeList: (listId: string) => void;
   replaceLists: (lists: ShoppingList[]) => void;
   toggleItem: (listId: string, itemId: string) => void;
+  addItem: (listId: string, item: ShoppingListItem) => void;
   updateItem: (
     listId: string,
     itemId: string,
@@ -57,10 +58,13 @@ export const useShoppingListStore = create<ShoppingListStore>()(
               ...list,
               name,
               dates,
-              items: items.map((item) => ({
-                ...item,
-                isChecked: checkedItemIds.has(item.id),
-              })),
+              items: [
+                ...items.map((item) => ({
+                  ...item,
+                  isChecked: checkedItemIds.has(item.id),
+                })),
+                ...list.items.filter((item) => item.isManual),
+              ],
             };
           }),
         }));
@@ -92,6 +96,15 @@ export const useShoppingListStore = create<ShoppingListStore>()(
               ),
             };
           }),
+        }));
+      },
+      addItem: (listId, item) => {
+        set((state) => ({
+          lists: state.lists.map((list) =>
+            list.id === listId
+              ? { ...list, items: [...list.items, item] }
+              : list,
+          ),
         }));
       },
       updateItem: (listId, itemId, changes) => {
