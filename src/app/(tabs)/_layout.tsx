@@ -1,6 +1,7 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Link, Tabs } from 'expo-router';
 import { Pressable } from 'react-native';
+import { SyncStatusIndicator } from '../../features/household/components/SyncStatusIndicator';
 
 export default function TabLayout() {
     return (
@@ -8,6 +9,7 @@ export default function TabLayout() {
             initialRouteName="plan"
             screenOptions={{
                 tabBarActiveTintColor: 'blue',
+                headerLeft: () => <SyncStatusIndicator />,
                 headerRight: () => (
                     <Link href="/settings" asChild>
                         <Pressable hitSlop={12} className="mr-4">

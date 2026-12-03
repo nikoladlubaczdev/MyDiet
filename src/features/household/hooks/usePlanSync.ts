@@ -3,6 +3,7 @@ import { useHouseholdStore } from '../stores/useHouseholdStore';
 import { usePlanStore } from '../../plan/stores/usePlanStore';
 import { saveRemotePlan, subscribeToRemotePlan } from '../services/planSyncService';
 import { describeError } from '../utils/describeError';
+import { toSyncState } from '../types/syncStatus';
 
 export function usePlanSync() {
   const householdId = useHouseholdStore((state) => state.householdId);
@@ -31,9 +32,10 @@ export function usePlanSync() {
 
     const unsubscribeRemote = subscribeToRemotePlan(
       householdId,
-      ({ exists, plan }) => {
+      ({ exists, plan, fromCache, hasPendingWrites }) => {
         hasRemoteSnapshot = true;
         useHouseholdStore.getState().setSyncError(null);
+        useHouseholdStore.getState().setPlanSyncState(toSyncState({ fromCache, hasPendingWrites }));
 
         if (!exists) {
           push(usePlanStore.getState().plan);

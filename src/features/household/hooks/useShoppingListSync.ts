@@ -7,6 +7,7 @@ import {
   subscribeToRemoteShoppingLists,
 } from '../services/shoppingListSyncService';
 import { describeError } from '../utils/describeError';
+import { toSyncState } from '../types/syncStatus';
 
 export function useShoppingListSync() {
   const householdId = useHouseholdStore((state) => state.householdId);
@@ -35,9 +36,10 @@ export function useShoppingListSync() {
 
     const unsubscribeRemote = subscribeToRemoteShoppingLists(
       householdId,
-      ({ exists, lists }) => {
+      ({ exists, lists, fromCache, hasPendingWrites }) => {
         hasRemoteSnapshot = true;
         useHouseholdStore.getState().setSyncError(null);
+        useHouseholdStore.getState().setShoppingSyncState(toSyncState({ fromCache, hasPendingWrites }));
 
         if (!exists) {
           push(useShoppingListStore.getState().lists);
