@@ -193,30 +193,32 @@ export function ShoppingListScreen() {
     );
     return (
       <View className="flex-1 bg-emerald-50">
-        <View className="border-b border-emerald-200 bg-white px-4 pb-3 pt-4">
-          <Pressable
-            onPress={() => setSelectedListId(null)}
-            accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel="Wróć do list zakupów"
-          >
-            <Text className="text-base font-semibold text-emerald-700">‹ Listy zakupów</Text>
-          </Pressable>
-          <Text className="mt-3 text-2xl font-bold text-emerald-900">
-            Lista {selectedList.name}
-          </Text>
+        <View className="px-4 pb-2 pt-3">
+          <View className="flex-row items-center justify-between">
+            <Text className="flex-1 text-xl font-bold text-emerald-900" numberOfLines={1}>
+              Lista {selectedList.name}
+            </Text>
+            <Pressable
+              onPress={handleEditDates}
+              className="ml-3 rounded-lg bg-emerald-100 px-3 py-2"
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel="Edytuj wybrane dni listy zakupów"
+            >
+              <Text className="text-sm font-semibold text-emerald-800">📅 Edytuj dni</Text>
+            </Pressable>
+          </View>
+          <View className="mt-2 h-2 overflow-hidden rounded-full bg-emerald-200">
+            <View
+              className="h-full rounded-full bg-emerald-600"
+              style={{
+                width: `${selectedList.items.length === 0 ? 0 : (checkedItems / selectedList.items.length) * 100}%`,
+              }}
+            />
+          </View>
           <Text className="mt-1 text-sm text-slate-500">
             {checkedItems} z {selectedList.items.length} produktów kupionych
           </Text>
-          <Pressable
-            onPress={handleEditDates}
-            className="mt-3 self-start rounded-lg bg-emerald-100 px-3 py-2"
-            accessible={true}
-            accessibilityRole="button"
-            accessibilityLabel="Edytuj wybrane dni listy zakupów"
-          >
-            <Text className="text-sm font-semibold text-emerald-800">Edytuj dni</Text>
-          </Pressable>
         </View>
 
         <ScrollView className="flex-1 px-4 py-4">
