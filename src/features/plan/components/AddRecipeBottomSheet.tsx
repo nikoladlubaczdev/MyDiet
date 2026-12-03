@@ -155,7 +155,7 @@ export function AddRecipeBottomSheet({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const { recipes: allRecipes, categories } = useRecipes({
-    category: selectedCategory,
+    category: searchQuery.trim() ? undefined : selectedCategory,
     search: searchQuery.trim(),
   });
   const recipes = useMemo(
