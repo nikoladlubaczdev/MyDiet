@@ -137,13 +137,19 @@ export default function SettingsScreen() {
     if (!uid || !householdId) return;
     Alert.alert(
       'Opuścić gospodarstwo?',
-      'Przestaniecie się synchronizować. Dane na tym telefonie zostaną.',
+      'Przestaniecie się synchronizować. Plan i listy zakupów na tym telefonie zostaną usunięte.',
       [
         { text: 'Anuluj', style: 'cancel' },
         {
           text: 'Opuść',
           style: 'destructive',
-          onPress: () => runAction(() => leaveHousehold(uid, householdId)),
+          onPress: () =>
+            runAction(async () => {
+              await leaveHousehold(uid, householdId);
+              // Only clear after the server confirms, so unsynced data isn't lost on failure.
+              usePlanStore.getState().clearLocal();
+              useShoppingListStore.getState().clearLocal();
+            }),
         },
       ]
     );
