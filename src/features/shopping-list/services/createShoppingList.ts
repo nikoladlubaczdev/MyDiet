@@ -7,7 +7,13 @@ interface AggregatedItem {
   product: string;
   weight: number;
   unit: WeightUnit;
+  sourceMeals: string[];
 }
+
+const formatSourceDate = (dateKey: string) => {
+  const [, month, day] = dateKey.split('-');
+  return `${day}.${month}`;
+};
 
 export function createShoppingListItems(
   plan: Record<string, DayPlan>,
@@ -30,16 +36,18 @@ export function createShoppingListItems(
         return;
       }
 
-      Object.values(personPlan).forEach((meal) => {
+      Object.entries(personPlan).forEach(([mealSlot, meal]) => {
         if (!meal) {
           return;
         }
 
         const recipe = recipesById.get(meal.recipeId);
         const variant = recipe ? getRecipeVariant(recipe, personId) : undefined;
-        if (!variant) {
+        if (!variant || !recipe) {
           return;
         }
+
+        const sourceMeal = `${formatSourceDate(date)} · ${mealSlot} · ${recipe.name}`;
 
         variant.ingredients.forEach((ingredient) => {
           const normalizedProduct = normalizeProductName(ingredient.product);
@@ -51,6 +59,9 @@ export function createShoppingListItems(
             product: existingItem?.product ?? ingredient.product,
             weight: (existingItem?.weight ?? 0) + weight,
             unit: ingredient.unit,
+            sourceMeals: existingItem?.sourceMeals.includes(sourceMeal)
+              ? existingItem.sourceMeals
+              : [...(existingItem?.sourceMeals ?? []), sourceMeal],
           });
         });
       });

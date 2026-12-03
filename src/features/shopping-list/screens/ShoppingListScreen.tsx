@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 
 import {
+  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -215,6 +216,14 @@ export function ShoppingListScreen() {
     setEditingItemId(item.id);
   };
 
+  const handleShowItemSources = (item: ShoppingListItem) => {
+    const sourceMeals = item.sourceMeals?.length
+      ? [...new Set(item.sourceMeals)].join("\n")
+      : "Brak informacji o posiłkach. Zaktualizuj listę, aby je zobaczyć.";
+
+    Alert.alert(item.product, sourceMeals);
+  };
+
   const handleSaveItem = () => {
     const weight = Number(editWeight.replace(",", "."));
     const product = editProduct.trim();
@@ -300,6 +309,8 @@ export function ShoppingListScreen() {
                   >
                     <Pressable
                       onPress={() => toggleItem(selectedList.id, item.id)}
+                      onLongPress={() => handleShowItemSources(item)}
+                      delayLongPress={400}
                       className="flex-1 flex-row items-center gap-3 px-4 py-4"
                       accessible={true}
                       accessibilityRole="checkbox"
