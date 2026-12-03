@@ -11,6 +11,7 @@ interface ShoppingListStore {
   replaceLists: (lists: ShoppingList[]) => void;
   toggleItem: (listId: string, itemId: string) => void;
   updateItem: (listId: string, itemId: string, changes: Pick<ShoppingListItem, 'product' | 'weight'>) => void;
+  clearLocal: () => void;
 }
 
 export const useShoppingListStore = create<ShoppingListStore>()(
@@ -55,6 +56,9 @@ export const useShoppingListStore = create<ShoppingListStore>()(
       },
       replaceLists: (lists) => {
         set({ lists });
+      },
+      clearLocal: () => {
+        set({ lists: [] });
       },
       removeList: (listId) => {
         set((state) => ({
