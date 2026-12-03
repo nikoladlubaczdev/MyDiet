@@ -1,4 +1,4 @@
-# MyDiet - Tech Stack Specification
+# Moja dietka - Tech Stack Specification
 
 **Version:** 1.0 MVP  
 **Status:** Approved  

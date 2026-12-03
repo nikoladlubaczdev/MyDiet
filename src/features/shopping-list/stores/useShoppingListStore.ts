@@ -8,6 +8,7 @@ interface ShoppingListStore {
   addList: (name: string, dates: string[], items: ShoppingListItem[]) => string;
   updateList: (listId: string, name: string, dates: string[], items: ShoppingListItem[]) => void;
   removeList: (listId: string) => void;
+  replaceLists: (lists: ShoppingList[]) => void;
   toggleItem: (listId: string, itemId: string) => void;
   updateItem: (listId: string, itemId: string, changes: Pick<ShoppingListItem, 'product' | 'weight'>) => void;
 }
@@ -51,6 +52,9 @@ export const useShoppingListStore = create<ShoppingListStore>()(
             };
           }),
         }));
+      },
+      replaceLists: (lists) => {
+        set({ lists });
       },
       removeList: (listId) => {
         set((state) => ({

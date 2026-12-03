@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import { calculateTotals } from './DaySummary';
 import { MealCard } from './MealCard';
 import { usePlanStore } from '../stores/usePlanStore';
+import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
 import { useRecipes } from '../../recipes/hooks/useRecipes';
 import { getRecipeVariant, type Recipe } from '@/shared/types/recipe';
 import { normalizeProductName } from '@/shared/utils/normalizeProductName';
@@ -89,24 +90,22 @@ function compareRecipes(
 export function SplitView({ selectedDate, onAddRecipe }: SplitViewProps) {
   const dayPlan = usePlanStore((state) => state.plan[selectedDate]);
   const { recipes } = useRecipes();
+  const { sides, nameFor } = useOwnPlanSide();
   const yourTotals = calculateTotals(dayPlan?.you, 'you', recipes);
   const partnerTotals = calculateTotals(dayPlan?.partner, 'partner', recipes);
+  const totalsBySide = { you: yourTotals, partner: partnerTotals };
 
   return (
     <View className="gap-2 px-2 py-4">
       <View className="flex-row gap-2">
-        <Text className="flex-1 px-2 text-center text-base font-bold text-amber-900">
-          NIKOLA
-          {onAddRecipe && (
-            <Text className="text-xs font-normal text-slate-500"> · {Math.round(yourTotals.kcal)} kcal</Text>
-          )}
-        </Text>
-        <Text className="flex-1 px-2 text-center text-base font-bold text-amber-900">
-          BARTEK
-          {onAddRecipe && (
-            <Text className="text-xs font-normal text-slate-500"> · {Math.round(partnerTotals.kcal)} kcal</Text>
-          )}
-        </Text>
+        {sides.map((side) => (
+          <Text key={side} className="flex-1 px-2 text-center text-base font-bold text-amber-900">
+            {nameFor(side).toUpperCase()}
+            {onAddRecipe && (
+              <Text className="text-xs font-normal text-slate-500"> · {Math.round(totalsBySide[side].kcal)} kcal</Text>
+            )}
+          </Text>
+        ))}
       </View>
 
       {MEAL_TYPES.map((mealType) => {
@@ -126,38 +125,28 @@ export function SplitView({ selectedDate, onAddRecipe }: SplitViewProps) {
 
         return (
           <View key={mealType}>
-          <View className="mb-1 flex-row gap-2">
-            <Text className="flex-1 px-2 text-center text-xs font-semibold text-slate-600">
-              {mealType}
-            </Text>
-            <Text className="flex-1 px-2 text-center text-xs font-semibold text-slate-600">
-              {mealType}
-            </Text>
+            <View className="mb-1 flex-row gap-2">
+            {sides.map((side) => (
+              <Text key={side} className="flex-1 px-2 text-center text-xs font-semibold text-slate-600">
+                {mealType}
+              </Text>
+            ))}
           </View>
 
           <View className="flex-row items-stretch gap-2">
-            <View className="flex-1">
-              <MealCard
-                date={selectedDate}
-                person="you"
-                mealSlot={mealType}
-                readonly={!onAddRecipe}
-                isSharedRecipe={isSharedRecipe}
-                ingredientDifferences={comparison.yourDifferences}
-                onAddRecipe={onAddRecipe ? () => onAddRecipe(mealType, 'you') : undefined}
-              />
-            </View>
-            <View className="flex-1">
-              <MealCard
-                date={selectedDate}
-                person="partner"
-                mealSlot={mealType}
-                readonly={!onAddRecipe}
-                isSharedRecipe={isSharedRecipe}
-                ingredientDifferences={comparison.partnerDifferences}
-                onAddRecipe={onAddRecipe ? () => onAddRecipe(mealType, 'partner') : undefined}
-              />
-            </View>
+            {sides.map((side) => (
+              <View key={side} className="flex-1">
+                <MealCard
+                  date={selectedDate}
+                  person={side}
+                  mealSlot={mealType}
+                  readonly={!onAddRecipe}
+                  isSharedRecipe={isSharedRecipe}
+                  ingredientDifferences={side === 'you' ? comparison.yourDifferences : comparison.partnerDifferences}
+                  onAddRecipe={onAddRecipe ? () => onAddRecipe(mealType, side) : undefined}
+                />
+              </View>
+            ))}
           </View>
           </View>
         );

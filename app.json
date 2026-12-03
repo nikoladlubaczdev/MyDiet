@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "My Diet",
-    "slug": "my-diet-mobile-app",
-    "scheme": "mydiet",
+    "name": "Moja dietka",
+    "slug": "moja-dietka",
+    "scheme": "mojadietka",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,9 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nikoladlubacz.my-diet-mobile-app"
+      "bundleIdentifier": "com.nikoladlubacz.mojadietka",
+      "appleTeamId": "G2XV7WC85P",
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,11 +24,23 @@
         "backgroundColor": "#ffffff"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.nikoladlubacz.mydietmobileapp"
+      "package": "com.nikoladlubacz.mojadietka"
     },
     "plugins": [
       "expo-router",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic",
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true

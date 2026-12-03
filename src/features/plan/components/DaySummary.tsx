@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { getRecipeVariant, type Person, type Recipe } from '@/shared/types/recipe';
 import { usePlanStore, type MealPlan } from '../stores/usePlanStore';
+import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
 
 interface DaySummaryProps {
   selectedDate: string;
@@ -56,6 +57,7 @@ function SummaryColumn({ name, totals }: { name: string; totals: PersonTotals })
 export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
   const dayPlan = usePlanStore((state) => state.plan[selectedDate]);
   const { recipes } = useRecipes();
+  const { sides, nameFor } = useOwnPlanSide();
 
   const hasAnyMeals = [dayPlan?.you, dayPlan?.partner].some((meals) =>
     Object.values(meals ?? {}).some(Boolean)
@@ -88,8 +90,13 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
 
   return (
     <View className="mx-2 mt-4 flex-row gap-2">
-      <SummaryColumn name="NIKOLA" totals={yourTotals} />
-      <SummaryColumn name="BARTEK" totals={partnerTotals} />
+      {sides.map((side) => (
+        <SummaryColumn
+          key={side}
+          name={nameFor(side).toUpperCase()}
+          totals={side === 'you' ? yourTotals : partnerTotals}
+        />
+      ))}
     </View>
   );
 }
