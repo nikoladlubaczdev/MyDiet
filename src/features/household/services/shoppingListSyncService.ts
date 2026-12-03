@@ -5,6 +5,7 @@ import type { RemoteSnapshotMeta } from '../types/syncStatus';
 interface ShoppingListsSnapshot extends RemoteSnapshotMeta {
   exists: boolean;
   lists: ShoppingList[];
+  updatedBy: string | null;
 }
 
 function shoppingListsRef(householdId: string) {
@@ -23,6 +24,7 @@ export function subscribeToRemoteShoppingLists(
       listener({
         exists: snapshot.exists(),
         lists: (snapshot.data()?.lists as ShoppingList[] | undefined) ?? [],
+        updatedBy: (snapshot.data()?.updatedBy as string | undefined) ?? null,
         fromCache: snapshot.metadata.fromCache,
         hasPendingWrites: snapshot.metadata.hasPendingWrites,
       });
@@ -31,8 +33,12 @@ export function subscribeToRemoteShoppingLists(
   );
 }
 
-export async function saveRemoteShoppingLists(householdId: string, lists: ShoppingList[]): Promise<void> {
+export async function saveRemoteShoppingLists(
+  householdId: string,
+  lists: ShoppingList[],
+  updatedBy: string
+): Promise<void> {
   // JSON round-trip drops undefined values, which Firestore rejects.
   const payload = JSON.parse(JSON.stringify(lists)) as ShoppingList[];
-  await setDoc(shoppingListsRef(householdId), { lists: payload });
+  await setDoc(shoppingListsRef(householdId), { lists: payload, updatedBy });
 }

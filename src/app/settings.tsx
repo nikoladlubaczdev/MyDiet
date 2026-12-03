@@ -61,9 +61,10 @@ export default function SettingsScreen() {
     if (!householdId) return;
     runAction(async () => {
       try {
+        if (!uid) return;
         await Promise.all([
-          saveRemoteShoppingLists(householdId, useShoppingListStore.getState().lists),
-          saveRemotePlan(householdId, usePlanStore.getState().plan),
+          saveRemoteShoppingLists(householdId, useShoppingListStore.getState().lists, uid),
+          saveRemotePlan(householdId, usePlanStore.getState().plan, uid),
         ]);
         setSyncError(null);
         setLastManualSync(new Date().toLocaleTimeString('pl-PL'));
@@ -166,7 +167,7 @@ export default function SettingsScreen() {
   const canInvite = memberIds.length < MAX_HOUSEHOLD_MEMBERS;
   const memberLabels = memberIds.map((id) => {
     const personName = memberPersons[id] ? getPersonName(memberPersons[id] as PersonId) : null;
-    return personName ?? memberNames[id] ?? (id === uid ? displayName : null) ?? 'Bez nazwy';
+    return memberNames[id] ?? (id === uid ? displayName : null) ?? personName ?? 'Bez nazwy';
   });
 
   return (
