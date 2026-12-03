@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 
 import {
+  KeyboardAvoidingView,
   Modal,
   Pressable,
   ScrollView,
@@ -358,87 +359,96 @@ export function ShoppingListScreen() {
           animationType="fade"
           onRequestClose={() => setEditingItemId(null)}
         >
-          <View className="flex-1 items-center justify-center bg-black/40 px-6">
-            <View className="w-full rounded-2xl bg-white p-5">
-              <Text className="text-lg font-bold text-emerald-900">
-                Edytuj produkt
-              </Text>
-              <Text className="mt-4 text-sm font-semibold text-slate-600">
-                Nazwa
-              </Text>
-              <TextInput
-                value={editProduct}
-                onChangeText={setEditProduct}
-                className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
-                accessibilityLabel="Nazwa produktu"
-              />
-              <Text className="mt-4 text-sm font-semibold text-slate-600">
-                Ilość (
-                {
-                  selectedList.items.find((item) => item.id === editingItemId)
-                    ?.unit
-                }
-                )
-              </Text>
-              <TextInput
-                value={editWeight}
-                onChangeText={setEditWeight}
-                keyboardType="decimal-pad"
-                className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
-                accessibilityLabel="Ilość produktu"
-              />
-              <Text className="mt-4 text-sm font-semibold text-slate-600">
-                Kategoria
-              </Text>
-              <View className="mt-2 flex-row flex-wrap gap-2">
-                {PRODUCT_CATEGORIES.map((category) => {
-                  const isSelected = category.id === editCategoryId;
-                  return (
-                    <Pressable
-                      key={category.id}
-                      onPress={() => setEditCategoryId(category.id)}
-                      className={`flex-row items-center gap-1 rounded-full border px-3 py-2 ${
-                        isSelected
-                          ? "border-emerald-600 bg-emerald-50"
-                          : "border-slate-300 bg-white"
-                      }`}
-                      accessible={true}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Kategoria ${category.label}`}
-                      accessibilityState={{ selected: isSelected }}
-                    >
-                      <Text>{category.icon}</Text>
-                      <Text
-                        className={`text-sm ${isSelected ? "font-semibold text-emerald-900" : "text-slate-700"}`}
+          <KeyboardAvoidingView
+            behavior="padding"
+            className="flex-1 bg-black/40"
+          >
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ flexGrow: 1, justifyContent: "center" }}
+              className="px-6"
+            >
+              <View className="w-full rounded-2xl bg-white p-5">
+                <Text className="text-lg font-bold text-emerald-900">
+                  Edytuj produkt
+                </Text>
+                <Text className="mt-4 text-sm font-semibold text-slate-600">
+                  Nazwa
+                </Text>
+                <TextInput
+                  value={editProduct}
+                  onChangeText={setEditProduct}
+                  className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
+                  accessibilityLabel="Nazwa produktu"
+                />
+                <Text className="mt-4 text-sm font-semibold text-slate-600">
+                  Ilość (
+                  {
+                    selectedList.items.find((item) => item.id === editingItemId)
+                      ?.unit
+                  }
+                  )
+                </Text>
+                <TextInput
+                  value={editWeight}
+                  onChangeText={setEditWeight}
+                  keyboardType="decimal-pad"
+                  className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
+                  accessibilityLabel="Ilość produktu"
+                />
+                <Text className="mt-4 text-sm font-semibold text-slate-600">
+                  Kategoria
+                </Text>
+                <View className="mt-2 flex-row flex-wrap gap-2">
+                  {PRODUCT_CATEGORIES.map((category) => {
+                    const isSelected = category.id === editCategoryId;
+                    return (
+                      <Pressable
+                        key={category.id}
+                        onPress={() => setEditCategoryId(category.id)}
+                        className={`flex-row items-center gap-1 rounded-full border px-3 py-2 ${
+                          isSelected
+                            ? "border-emerald-600 bg-emerald-50"
+                            : "border-slate-300 bg-white"
+                        }`}
+                        accessible={true}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Kategoria ${category.label}`}
+                        accessibilityState={{ selected: isSelected }}
                       >
-                        {category.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                        <Text>{category.icon}</Text>
+                        <Text
+                          className={`text-sm ${isSelected ? "font-semibold text-emerald-900" : "text-slate-700"}`}
+                        >
+                          {category.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+                <View className="mt-5 flex-row justify-end gap-3">
+                  <Pressable
+                    onPress={() => setEditingItemId(null)}
+                    className="rounded-xl px-4 py-3"
+                    accessible={true}
+                    accessibilityRole="button"
+                    accessibilityLabel="Anuluj edycję produktu"
+                  >
+                    <Text className="font-semibold text-slate-500">Anuluj</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={handleSaveItem}
+                    className="rounded-xl bg-emerald-600 px-4 py-3"
+                    accessible={true}
+                    accessibilityRole="button"
+                    accessibilityLabel="Zapisz produkt"
+                  >
+                    <Text className="font-bold text-white">Zapisz</Text>
+                  </Pressable>
+                </View>
               </View>
-              <View className="mt-5 flex-row justify-end gap-3">
-                <Pressable
-                  onPress={() => setEditingItemId(null)}
-                  className="rounded-xl px-4 py-3"
-                  accessible={true}
-                  accessibilityRole="button"
-                  accessibilityLabel="Anuluj edycję produktu"
-                >
-                  <Text className="font-semibold text-slate-500">Anuluj</Text>
-                </Pressable>
-                <Pressable
-                  onPress={handleSaveItem}
-                  className="rounded-xl bg-emerald-600 px-4 py-3"
-                  accessible={true}
-                  accessibilityRole="button"
-                  accessibilityLabel="Zapisz produkt"
-                >
-                  <Text className="font-bold text-white">Zapisz</Text>
-                </Pressable>
-              </View>
-            </View>
-          </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
         </Modal>
       </View>
     );
