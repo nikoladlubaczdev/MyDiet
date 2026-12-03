@@ -145,6 +145,7 @@ export function SplitView({ selectedDate, onAddRecipe }: SplitViewProps) {
             {sides.map((side) => (
               <View key={side} className="flex-1">
                 <MealCard
+                  key={selectedDate}
                   date={selectedDate}
                   person={side}
                   mealSlot={mealType}
