@@ -18,23 +18,29 @@ export interface Macros {
   WW: number; // węglowodany złożone
 }
 
-export type Person = 'you' | 'partner';
+export type PersonId = 'nikola' | 'bartek';
+
+export interface Person {
+  id: PersonId;
+  name: string;
+}
 
 export interface RecipeVariant {
   ingredients: Ingredient[];
   macros: Macros;
 }
 
-export interface Recipe extends RecipeVariant {
+export interface Recipe {
   id: string;
   name: string;
   categories: MealCategory[];
   instructions: string[]; // kroki przygotowania
   tips?: string[];
   prepTimeMinutes: number; // w minutach
-  partnerVariant?: RecipeVariant;
+  // Wariant per osoba; brak wpisu oznacza, że przepis nie jest dla tej osoby.
+  variants: Partial<Record<PersonId, RecipeVariant>>;
 }
 
-export function getRecipeVariant(recipe: Recipe, person: Person): RecipeVariant {
-  return person === 'partner' && recipe.partnerVariant ? recipe.partnerVariant : recipe;
+export function getRecipeVariant(recipe: Recipe, personId: PersonId): RecipeVariant | undefined {
+  return recipe.variants[personId];
 }

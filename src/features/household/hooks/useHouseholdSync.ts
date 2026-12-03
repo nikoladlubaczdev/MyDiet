@@ -36,7 +36,7 @@ export function useHouseholdSync() {
     if (!uid) {
       setHouseholdId(null);
       setDisplayName(null);
-      setHousehold({ memberIds: [], name: null, memberNames: {} });
+      setHousehold({ memberIds: [], name: null, memberNames: {}, memberPersons: {} });
       return;
     }
     return subscribeToUserProfile(uid, (profile) => {
@@ -47,7 +47,7 @@ export function useHouseholdSync() {
 
   useEffect(() => {
     if (!householdId) {
-      setHousehold({ memberIds: [], name: null, memberNames: {} });
+      setHousehold({ memberIds: [], name: null, memberNames: {}, memberPersons: {} });
       return;
     }
     return subscribeToHousehold(householdId, setHousehold);

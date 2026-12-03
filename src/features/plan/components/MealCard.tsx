@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePlanStore } from '../stores/usePlanStore';
 import { getRecipeVariant } from '@/shared/types/recipe';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
+import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
 
 const MEAL_TYPES = ['Śniadanie', 'II Śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja'];
 
@@ -31,11 +32,13 @@ export function MealCard({
   const removeMeal = usePlanStore((state) => state.removeMeal);
   const addMeal = usePlanStore((state) => state.addMeal);
   const { recipes } = useRecipes();
+  const { personFor, nameFor } = useOwnPlanSide();
 
   const meal = getMealForSlot(date, person, mealSlot);
   const recipe = meal ? recipes.find((r) => r.id === meal.recipeId) : null;
+  const variant = recipe ? getRecipeVariant(recipe, personFor(person)) : undefined;
 
-  if (!meal || !recipe) {
+  if (!meal || !recipe || !variant) {
     if (readonly) {
       return (
         <View className="flex-1 items-center justify-center rounded-lg border border-amber-200 bg-white py-6">
@@ -64,9 +67,9 @@ export function MealCard({
     );
   }
 
-  const variant = getRecipeVariant(recipe, person);
   const otherPerson = person === 'you' ? 'partner' : 'you';
-  const otherPersonName = person === 'you' ? 'Bartka' : 'Nikoli';
+  const otherPersonName = nameFor(otherPerson);
+  const canCopyToOther = Boolean(getRecipeVariant(recipe, personFor(otherPerson)));
 
   return (
     <Pressable
@@ -185,7 +188,7 @@ export function MealCard({
         </View>
       )}
 
-      {!readonly && (
+      {!readonly && canCopyToOther && (
         <View className="mt-2 flex-row justify-end">
           <Pressable
             onPress={() => {

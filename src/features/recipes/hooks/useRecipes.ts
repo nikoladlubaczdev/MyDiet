@@ -20,7 +20,7 @@ export function useRecipes(options?: UseRecipesOptions) {
     if (options?.search) {
       const query = options.search.toLowerCase();
       filtered = filtered.filter(recipe =>
-        [recipe, recipe.partnerVariant].some(variant =>
+        Object.values(recipe.variants).some(variant =>
           variant?.ingredients.some(ingredient =>
             ingredient.product.toLowerCase().includes(query)
           )

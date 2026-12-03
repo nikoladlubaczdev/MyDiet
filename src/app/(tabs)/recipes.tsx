@@ -17,7 +17,9 @@ export default function RecipesScreen() {
     const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
     const { recipes, categories } = useRecipes({ category: selectedCategory });
 
-    const renderRecipeItem = ({ item }: { item: Recipe }) => (
+    const renderRecipeItem = ({ item }: { item: Recipe }) => {
+        const macros = (item.variants.nikola ?? item.variants.bartek)?.macros;
+        return (
         <Pressable 
             onPress={() => setSelectedRecipe(item)}
             className="mb-3 rounded-2xl bg-white p-4 shadow-sm"
@@ -37,12 +39,13 @@ export default function RecipesScreen() {
                 </View>
             </View>
             <View className="mt-2 flex-row gap-2">
-                <Text className="text-xs text-slate-500">K: {item.macros.K.toFixed(0)}</Text>
-                <Text className="text-xs text-slate-500">B: {item.macros.B.toFixed(0)}</Text>
-                <Text className="text-xs text-slate-500">T: {item.macros.T.toFixed(0)}</Text>
+                <Text className="text-xs text-slate-500">K: {macros?.K.toFixed(0)}</Text>
+                <Text className="text-xs text-slate-500">B: {macros?.B.toFixed(0)}</Text>
+                <Text className="text-xs text-slate-500">T: {macros?.T.toFixed(0)}</Text>
             </View>
         </Pressable>
     );
+    };
 
     return (
         <View className="flex-1 bg-amber-50 px-4 py-6">

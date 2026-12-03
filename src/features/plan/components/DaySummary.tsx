@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
-import { getRecipeVariant, type Person, type Recipe } from '@/shared/types/recipe';
+import { getRecipeVariant, type PersonId, type Recipe } from '@/shared/types/recipe';
 import { usePlanStore, type MealPlan } from '../stores/usePlanStore';
 import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
 
@@ -21,16 +21,17 @@ const EMPTY_TOTALS: PersonTotals = { kcal: 0, protein: 0, fat: 0, carbs: 0 };
 
 export function calculateTotals(
   meals: Record<string, MealPlan | null> | undefined,
-  person: Person,
+  personId: PersonId,
   recipes: Recipe[]
 ): PersonTotals {
   return Object.values(meals ?? {}).reduce<PersonTotals>((totals, meal) => {
     const recipe = meal ? recipes.find((r) => r.id === meal.recipeId) : undefined;
-    if (!meal || !recipe) {
+    const variant = recipe ? getRecipeVariant(recipe, personId) : undefined;
+    if (!meal || !variant) {
       return totals;
     }
 
-    const { macros } = getRecipeVariant(recipe, person);
+    const { macros } = variant;
     return {
       kcal: totals.kcal + macros.K * meal.servings,
       protein: totals.protein + macros.B * meal.servings,
@@ -57,7 +58,7 @@ function SummaryColumn({ name, totals }: { name: string; totals: PersonTotals })
 export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
   const dayPlan = usePlanStore((state) => state.plan[selectedDate]);
   const { recipes } = useRecipes();
-  const { sides, nameFor } = useOwnPlanSide();
+  const { sides, nameFor, personFor } = useOwnPlanSide();
 
   const hasAnyMeals = [dayPlan?.you, dayPlan?.partner].some((meals) =>
     Object.values(meals ?? {}).some(Boolean)
@@ -85,16 +86,13 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
     );
   }
 
-  const yourTotals = calculateTotals(dayPlan?.you, 'you', recipes);
-  const partnerTotals = calculateTotals(dayPlan?.partner, 'partner', recipes);
-
   return (
     <View className="mx-2 mt-4 flex-row gap-2">
       {sides.map((side) => (
         <SummaryColumn
           key={side}
           name={nameFor(side).toUpperCase()}
-          totals={side === 'you' ? yourTotals : partnerTotals}
+          totals={calculateTotals(dayPlan?.[side], personFor(side), recipes)}
         />
       ))}
     </View>

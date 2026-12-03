@@ -15,6 +15,8 @@ import { saveRemoteShoppingLists } from '../features/household/services/shopping
 import { describeError } from '../features/household/utils/describeError';
 import { useShoppingListStore } from '../features/shopping-list/stores/useShoppingListStore';
 import { usePlanStore } from '../features/plan/stores/usePlanStore';
+import { PEOPLE, getPersonName } from '../shared/data/people';
+import type { PersonId } from '../shared/types/recipe';
 
 const MAX_HOUSEHOLD_MEMBERS = 2;
 const MAX_NAME_LENGTH = 40;
@@ -29,6 +31,7 @@ export default function SettingsScreen() {
   const householdName = useHouseholdStore((state) => state.householdName);
   const memberIds = useHouseholdStore((state) => state.memberIds);
   const memberNames = useHouseholdStore((state) => state.memberNames);
+  const memberPersons = useHouseholdStore((state) => state.memberPersons);
   const displayName = useHouseholdStore((state) => state.displayName);
   const syncError = useHouseholdStore((state) => state.syncError);
   const setSyncError = useHouseholdStore((state) => state.setSyncError);
@@ -95,14 +98,24 @@ export default function SettingsScreen() {
       [
         { text: 'Anuluj', style: 'cancel' },
         {
-          text: 'Utwórz',
+          text: 'Dalej',
           onPress: (value?: string) => {
             const name = cleanName(value);
             if (!name) {
               Alert.alert('Podaj nazwę', 'Nazwa gospodarstwa nie może być pusta.');
               return;
             }
-            runAction(() => createHousehold(uid, name, displayName));
+            Alert.alert(
+              'Kim jesteś?',
+              'Wybierz osobę, której dotyczy Twoja dieta',
+              [
+                { text: 'Anuluj', style: 'cancel' },
+                ...PEOPLE.map((person) => ({
+                  text: person.name,
+                  onPress: () => runAction(() => createHousehold(uid, name, displayName, person.id)),
+                })),
+              ],
+            );
           },
         },
       ],
@@ -137,9 +150,10 @@ export default function SettingsScreen() {
   };
 
   const canInvite = memberIds.length < MAX_HOUSEHOLD_MEMBERS;
-  const memberLabels = memberIds.map(
-    (id) => memberNames[id] ?? (id === uid ? displayName : null) ?? 'Bez nazwy',
-  );
+  const memberLabels = memberIds.map((id) => {
+    const personName = memberPersons[id] ? getPersonName(memberPersons[id] as PersonId) : null;
+    return personName ?? memberNames[id] ?? (id === uid ? displayName : null) ?? 'Bez nazwy';
+  });
 
   return (
     <ScrollView className="flex-1 bg-amber-50" contentContainerClassName="gap-6 p-4">

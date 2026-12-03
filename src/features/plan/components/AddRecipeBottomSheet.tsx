@@ -1,8 +1,8 @@
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
-import type { MealCategory, Person, Recipe } from '@/shared/types/recipe';
+import type { MealCategory, PersonId, Recipe } from '@/shared/types/recipe';
 import { getRecipeVariant } from '@/shared/types/recipe';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 interface AddRecipeBottomSheetProps {
@@ -10,7 +10,8 @@ interface AddRecipeBottomSheetProps {
   onClose: () => void;
   onAdd: (recipeId: string, servings: number, forBoth: boolean) => void;
   mealSlot: string;
-  person: Person;
+  personId: PersonId;
+  otherPersonId: PersonId;
 }
 
 const categoryLabels: Record<MealCategory, string> = {
@@ -89,11 +90,13 @@ function CategoryFilter({
 
 function RecipesList({
   recipes,
-  person,
+  personId,
+  otherPersonId,
   onSelectRecipe,
 }: {
   recipes: Recipe[] | undefined;
-  person: Person;
+  personId: PersonId;
+  otherPersonId: PersonId;
   onSelectRecipe: (recipe: Recipe, forBoth: boolean) => void;
 }) {
   if (!recipes || recipes.length === 0) {
@@ -104,34 +107,39 @@ function RecipesList({
     );
   }
 
-  return recipes.map((recipe) => (
-    <View
-      key={recipe.id}
-      className="flex-row items-center border-b border-amber-100 bg-white"
-    >
-      <Pressable
-        onPress={() => onSelectRecipe(recipe, false)}
-        accessible={true}
-        accessibilityRole="button"
-        accessibilityLabel={`Wybierz przepis ${recipe.name}`}
-        className="flex-1 px-4 py-3"
+  return recipes.map((recipe) => {
+    const canShareWithOther = Boolean(getRecipeVariant(recipe, otherPersonId));
+    return (
+      <View
+        key={recipe.id}
+        className="flex-row items-center border-b border-amber-100 bg-white"
       >
-        <Text className="text-base text-slate-900">{recipe.name}</Text>
-        <Text className="text-xs text-slate-500">
-          {Math.round(getRecipeVariant(recipe, person).macros.K)} kcal
-        </Text>
-      </Pressable>
-      <Pressable
-        onPress={() => onSelectRecipe(recipe, true)}
-        accessible={true}
-        accessibilityRole="button"
-        accessibilityLabel={`Dodaj ${recipe.name} dla obu osób`}
-        className="mr-4 rounded-full bg-amber-100 p-2"
-      >
-        <Ionicons name="people-outline" size={18} color="#78350f" />
-      </Pressable>
-    </View>
-  ));
+        <Pressable
+          onPress={() => onSelectRecipe(recipe, false)}
+          accessible={true}
+          accessibilityRole="button"
+          accessibilityLabel={`Wybierz przepis ${recipe.name}`}
+          className="flex-1 px-4 py-3"
+        >
+          <Text className="text-base text-slate-900">{recipe.name}</Text>
+          <Text className="text-xs text-slate-500">
+            {Math.round(getRecipeVariant(recipe, personId)?.macros.K ?? 0)} kcal
+          </Text>
+        </Pressable>
+        {canShareWithOther && (
+          <Pressable
+            onPress={() => onSelectRecipe(recipe, true)}
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel={`Dodaj ${recipe.name} dla obu osób`}
+            className="mr-4 rounded-full bg-amber-100 p-2"
+          >
+            <Ionicons name="people-outline" size={18} color="#78350f" />
+          </Pressable>
+        )}
+      </View>
+    );
+  });
 }
 
 export function AddRecipeBottomSheet({
@@ -139,16 +147,21 @@ export function AddRecipeBottomSheet({
   onClose,
   onAdd,
   mealSlot,
-  person,
+  personId,
+  otherPersonId,
 }: AddRecipeBottomSheetProps) {
   const [selectedCategory, setSelectedCategory] = useState<MealCategory | undefined>(() =>
     getDefaultCategory(mealSlot)
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const { recipes, categories } = useRecipes({
+  const { recipes: allRecipes, categories } = useRecipes({
     category: selectedCategory,
     search: searchQuery.trim(),
   });
+  const recipes = useMemo(
+    () => allRecipes.filter((recipe) => getRecipeVariant(recipe, personId)),
+    [allRecipes, personId]
+  );
 
   useEffect(() => {
     if (!isVisible) {
@@ -199,7 +212,12 @@ export function AddRecipeBottomSheet({
           />
           <ScrollView>
             <View>
-              <RecipesList recipes={recipes} person={person} onSelectRecipe={handleRecipeSelect} />
+              <RecipesList
+                recipes={recipes}
+                personId={personId}
+                otherPersonId={otherPersonId}
+                onSelectRecipe={handleRecipeSelect}
+              />
             </View>
           </ScrollView>
         </View>

@@ -1,4 +1,5 @@
-import { MealCategory, Recipe } from '@/shared/types/recipe';
+import { MealCategory, PersonId, Recipe, RecipeVariant } from '@/shared/types/recipe';
+import { PEOPLE, getPersonName } from '@/shared/data/people';
 import { BottomSheet, Group, Host } from '@expo/ui/swift-ui';
 import type { PresentationDetent } from '@expo/ui/swift-ui/modifiers';
 import { presentationDetents, presentationDragIndicator } from '@expo/ui/swift-ui/modifiers';
@@ -14,29 +15,26 @@ const categoryLabels: Record<MealCategory, string> = {
   'sm': 'Smoothie',
 };
 
-type Ingredient = Recipe['ingredients'][number];
+type Ingredient = RecipeVariant['ingredients'][number];
 
 interface IngredientRow {
   product: string;
-  nikola?: Ingredient;
-  bartek?: Ingredient;
+  amounts: Partial<Record<PersonId, Ingredient>>;
 }
 
-function buildIngredientRows(nikolaIngredients: Ingredient[], bartekIngredients?: Ingredient[]): IngredientRow[] {
+function buildIngredientRows(variants: Array<{ personId: PersonId; variant: RecipeVariant }>): IngredientRow[] {
   const rows = new Map<string, IngredientRow>();
 
-  nikolaIngredients.forEach((ingredient) => {
-    rows.set(normalizeProductName(ingredient.product), { product: ingredient.product, nikola: ingredient });
-  });
-
-  bartekIngredients?.forEach((ingredient) => {
-    const key = normalizeProductName(ingredient.product);
-    const existing = rows.get(key);
-    if (existing) {
-      existing.bartek = ingredient;
-    } else {
-      rows.set(key, { product: ingredient.product, bartek: ingredient });
-    }
+  variants.forEach(({ personId, variant }) => {
+    variant.ingredients.forEach((ingredient) => {
+      const key = normalizeProductName(ingredient.product);
+      const existing = rows.get(key);
+      if (existing) {
+        existing.amounts[personId] = ingredient;
+      } else {
+        rows.set(key, { product: ingredient.product, amounts: { [personId]: ingredient } });
+      }
+    });
   });
 
   return [...rows.values()];
@@ -60,12 +58,10 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
 
   if (!recipe) return null;
 
-  const personVariants = recipe.partnerVariant
-    ? [
-      { label: 'Nikola', variant: recipe },
-      { label: 'Bartek', variant: recipe.partnerVariant },
-    ]
-    : [{ label: '', variant: recipe }];
+  const personVariants = PEOPLE
+    .filter((person) => recipe.variants[person.id])
+    .map((person) => ({ personId: person.id, label: person.name, variant: recipe.variants[person.id]! }));
+  const hasMultiple = personVariants.length > 1;
 
   return (
     <Host>
@@ -86,16 +82,12 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
                   <Text className="text-xs font-medium text-slate-600">Czas przygotowania</Text>
                   <Text className="text-lg font-bold text-amber-900">{recipe.prepTimeMinutes} min</Text>
                 </View>
-                <View className="flex-1 rounded-lg bg-white px-3 py-2">
-                  <Text className="text-xs font-medium text-slate-600">Kcal Nikola</Text>
-                  <Text className="text-lg font-bold text-amber-900">{recipe.macros.K.toFixed(0)}</Text>
-                </View>
-                {recipe.partnerVariant && (
-                  <View className="flex-1 rounded-lg bg-white px-3 py-2">
-                    <Text className="text-xs font-medium text-slate-600">Kcal Bartek</Text>
-                    <Text className="text-lg font-bold text-amber-900">{recipe.partnerVariant.macros.K.toFixed(0)}</Text>
+                {personVariants.map(({ personId, label, variant }) => (
+                  <View key={personId} className="flex-1 rounded-lg bg-white px-3 py-2">
+                    <Text className="text-xs font-medium text-slate-600">Kcal {label}</Text>
+                    <Text className="text-lg font-bold text-amber-900">{variant.macros.K.toFixed(0)}</Text>
                   </View>
-                )}
+                ))}
               </View>
             </View>
             {/* Content */}
@@ -106,30 +98,24 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
                 <View className="w-full rounded-xl bg-white p-4">
                   <View className="w-full flex-row border-b border-amber-200 pb-2">
                     <Text className="flex-1 text-xs font-semibold uppercase text-slate-600">Składnik</Text>
-                    <Text className="w-24 text-right text-xs font-semibold uppercase text-amber-900">Nikola</Text>
-                    {recipe.partnerVariant && (
-                      <Text className="w-24 text-right text-xs font-semibold uppercase text-amber-900">Bartek</Text>
-                    )}
+                    {personVariants.map(({ personId, label }) => (
+                      <Text key={personId} className="w-24 text-right text-xs font-semibold uppercase text-amber-900">{label}</Text>
+                    ))}
                   </View>
-                  {buildIngredientRows(recipe.ingredients, recipe.partnerVariant?.ingredients).map((row) => {
-                    const nikolaAmount = formatAmount(row.nikola);
-                    const bartekAmount = formatAmount(row.bartek);
-                    return (
-                      <View key={row.product} className="w-full flex-row items-start border-b border-amber-100 py-2 last:border-0">
-                        <Text className="flex-1 font-medium text-slate-800">{row.product}</Text>
-                        <View className="w-24 items-end">
-                          <Text className="text-sm font-semibold text-amber-900">{nikolaAmount.text}</Text>
-                          {nikolaAmount.hint && <Text className="text-right text-xs text-slate-500">{nikolaAmount.hint}</Text>}
-                        </View>
-                        {recipe.partnerVariant && (
-                          <View className="w-24 items-end">
-                            <Text className="text-sm font-semibold text-amber-900">{bartekAmount.text}</Text>
-                            {bartekAmount.hint && <Text className="text-right text-xs text-slate-500">{bartekAmount.hint}</Text>}
+                  {buildIngredientRows(personVariants).map((row) => (
+                    <View key={row.product} className="w-full flex-row items-start border-b border-amber-100 py-2 last:border-0">
+                      <Text className="flex-1 font-medium text-slate-800">{row.product}</Text>
+                      {personVariants.map(({ personId }) => {
+                        const amount = formatAmount(row.amounts[personId]);
+                        return (
+                          <View key={personId} className="w-24 items-end">
+                            <Text className="text-sm font-semibold text-amber-900">{amount.text}</Text>
+                            {amount.hint && <Text className="text-right text-xs text-slate-500">{amount.hint}</Text>}
                           </View>
-                        )}
-                      </View>
-                    );
-                  })}
+                        );
+                      })}
+                    </View>
+                  ))}
                 </View>
               </View>
 
@@ -164,10 +150,10 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
               )}
 
               {/* Macros */}
-              {personVariants.map(({ label, variant }) => (
-                <View key={label} className="mb-6">
+              {personVariants.map(({ personId, label, variant }) => (
+                <View key={personId} className="mb-6">
                   <Text className="mb-3 text-xl font-bold text-amber-900">
-                    {label ? `Makroelementy: ${label}` : 'Makroelementy'}
+                    {hasMultiple ? `Makroelementy: ${label}` : 'Makroelementy'}
                   </Text>
                   <View className="gap-2">
                     <View className="flex-row gap-2">
