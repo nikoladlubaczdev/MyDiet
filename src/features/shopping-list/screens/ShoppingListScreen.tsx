@@ -7,6 +7,7 @@ import { usePlanStore } from '@/features/plan/stores/usePlanStore';
 import { useOwnPlanSide } from '@/features/plan/hooks/useOwnPlanSide';
 import { createShoppingListItems } from '../services/createShoppingList';
 import { useShoppingListStore } from '../stores/useShoppingListStore';
+import { useShoppingNavStore } from '../stores/useShoppingNavStore';
 import type { ShoppingListItem } from '../types/shoppingList';
 
 const WEEK_DAYS = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
@@ -60,7 +61,8 @@ const getCalendarDays = (visibleMonth: Date) => {
 export function ShoppingListScreen() {
   const [isCalendarVisible, setIsCalendarVisible] = useState(false);
   const [selectedDates, setSelectedDates] = useState<string[]>([]);
-  const [selectedListId, setSelectedListId] = useState<string | null>(null);
+  const selectedListId = useShoppingNavStore((state) => state.selectedListId);
+  const setSelectedListId = useShoppingNavStore((state) => state.setSelectedListId);
   const [editingListId, setEditingListId] = useState<string | null>(null);
   const [listToDeleteId, setListToDeleteId] = useState<string | null>(null);
   const [editingItemId, setEditingItemId] = useState<string | null>(null);

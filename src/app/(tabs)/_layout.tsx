@@ -1,8 +1,31 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Link, Tabs } from 'expo-router';
-import { Pressable } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { SyncStatusIndicator } from '../../features/household/components/SyncStatusIndicator';
+import { useShoppingNavStore } from '../../features/shopping-list/stores/useShoppingNavStore';
+
+function ShoppingHeaderLeft() {
+    const selectedListId = useShoppingNavStore((state) => state.selectedListId);
+    const setSelectedListId = useShoppingNavStore((state) => state.setSelectedListId);
+
+    if (!selectedListId) {
+        return <SyncStatusIndicator />;
+    }
+
+    return (
+        <Pressable
+            onPress={() => setSelectedListId(null)}
+            hitSlop={12}
+            className="ml-4"
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel="Wróć do list zakupów"
+        >
+            <Text className="text-base font-semibold text-emerald-700">‹ Listy</Text>
+        </Pressable>
+    );
+}
 
 export default function TabLayout() {
     return (
@@ -47,6 +70,17 @@ export default function TabLayout() {
                 name="shopping"
                 options={{
                     title: 'Listy zakupowe',
+                    headerLeft: () => <ShoppingHeaderLeft />,
+                    headerTitle: ({ children, tintColor }) => (
+                        <Text
+                            numberOfLines={1}
+                            adjustsFontSizeToFit={true}
+                            minimumFontScale={0.5}
+                            style={{ fontSize: 32, fontWeight: '700', color: tintColor, textAlign: 'center' }}
+                        >
+                            {children}
+                        </Text>
+                    ),
                     tabBarIcon: ({ color }) => (
                         <FontAwesome name="shopping-cart" color={color} size={28} />
                     ),
