@@ -9,6 +9,7 @@ export const PRODUCT_CATEGORIES = [
   { id: "fats", label: "Tłuszcze i oleje", icon: "🫒" },
   { id: "spices", label: "Przyprawy i dodatki", icon: "🧂" },
   { id: "legumesNuts", label: "Strączki i orzechy", icon: "🥜" },
+  { id: "household", label: "Chemia i dom", icon: "🧴" },
   { id: "other", label: "Inne", icon: "📦" },
 ] as const;
 
@@ -116,6 +117,7 @@ const PRODUCTS_BY_CATEGORY: Record<ProductCategoryId, string[]> = {
     "Orzechy włoskie",
     "Sezam, nasiona",
   ],
+  household: [],
   other: ["Czekolada gorzka", "Odżywka białkowa - izolat", "Woda"],
 };
 

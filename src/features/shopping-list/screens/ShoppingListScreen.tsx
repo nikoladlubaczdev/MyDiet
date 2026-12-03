@@ -14,6 +14,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRecipes } from "@/features/recipes/hooks/useRecipes";
 import { usePlanStore } from "@/features/plan/stores/usePlanStore";
 import { useOwnPlanSide } from "@/features/plan/hooks/useOwnPlanSide";
+import { normalizeProductName } from "@/shared/utils/normalizeProductName";
 import {
   getProductCategory,
   getProductCategoryOrder,
@@ -23,7 +24,10 @@ import {
 import { createShoppingListItems } from "../services/createShoppingList";
 import { useShoppingListStore } from "../stores/useShoppingListStore";
 import { useShoppingNavStore } from "../stores/useShoppingNavStore";
-import type { ShoppingListItem } from "../types/shoppingList";
+import type {
+  ShoppingItemUnit,
+  ShoppingListItem,
+} from "../types/shoppingList";
 
 const WEEK_DAYS = ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"];
 const MONTHS = [
@@ -85,9 +89,13 @@ export function ShoppingListScreen() {
   );
   const [editingListId, setEditingListId] = useState<string | null>(null);
   const [listToDeleteId, setListToDeleteId] = useState<string | null>(null);
+  const [itemFormMode, setItemFormMode] = useState<"add" | "edit" | null>(
+    null,
+  );
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editProduct, setEditProduct] = useState("");
   const [editWeight, setEditWeight] = useState("");
+  const [editUnit, setEditUnit] = useState<ShoppingItemUnit>("g");
   const [editCategoryId, setEditCategoryId] =
     useState<ProductCategoryId>("other");
   const didLongPressList = useRef(false);
@@ -100,6 +108,7 @@ export function ShoppingListScreen() {
   const updateList = useShoppingListStore((state) => state.updateList);
   const removeList = useShoppingListStore((state) => state.removeList);
   const toggleItem = useShoppingListStore((state) => state.toggleItem);
+  const addItem = useShoppingListStore((state) => state.addItem);
   const updateItem = useShoppingListStore((state) => state.updateItem);
   const { recipes } = useRecipes();
   const { personFor, sides } = useOwnPlanSide();
@@ -209,17 +218,30 @@ export function ShoppingListScreen() {
     setListToDeleteId(null);
   };
 
+  const handleOpenItemAdd = () => {
+    setEditingItemId(null);
+    setEditProduct("");
+    setEditWeight("");
+    setEditUnit("g");
+    setEditCategoryId("other");
+    setItemFormMode("add");
+  };
+
   const handleOpenItemEdit = (item: ShoppingListItem) => {
     setEditProduct(item.product);
     setEditWeight(String(item.weight));
+    setEditUnit(item.unit);
     setEditCategoryId(getProductCategory(item).id);
     setEditingItemId(item.id);
+    setItemFormMode("edit");
   };
 
   const handleShowItemSources = (item: ShoppingListItem) => {
-    const sourceMeals = item.sourceMeals?.length
-      ? [...new Set(item.sourceMeals)].join("\n")
-      : "Brak informacji o posiłkach. Zaktualizuj listę, aby je zobaczyć.";
+    const sourceMeals = item.isManual
+      ? "Dodano ręcznie."
+      : item.sourceMeals?.length
+        ? [...new Set(item.sourceMeals)].join("\n")
+        : "Brak informacji o posiłkach. Zaktualizuj listę, aby je zobaczyć.";
 
     Alert.alert(item.product, sourceMeals);
   };
@@ -230,7 +252,6 @@ export function ShoppingListScreen() {
 
     if (
       !selectedList ||
-      !editingItemId ||
       !product ||
       !Number.isFinite(weight) ||
       weight <= 0
@@ -238,11 +259,27 @@ export function ShoppingListScreen() {
       return;
     }
 
-    updateItem(selectedList.id, editingItemId, {
-      product,
-      weight,
-      categoryId: editCategoryId,
-    });
+    if (itemFormMode === "add") {
+      addItem(selectedList.id, {
+        id: `${normalizeProductName(product)}-${editUnit}-manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        product,
+        weight,
+        unit: editUnit,
+        isChecked: false,
+        categoryId: editCategoryId,
+        isManual: true,
+      });
+    } else if (editingItemId) {
+      updateItem(selectedList.id, editingItemId, {
+        product,
+        weight,
+        categoryId: editCategoryId,
+      });
+    } else {
+      return;
+    }
+
+    setItemFormMode(null);
     setEditingItemId(null);
   };
 
@@ -292,6 +329,17 @@ export function ShoppingListScreen() {
         </View>
 
         <ScrollView className="flex-1 px-4 py-4">
+          <Pressable
+            onPress={handleOpenItemAdd}
+            className="mb-4 items-center rounded-2xl bg-emerald-600 px-4 py-4"
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel="Dodaj produkt do listy"
+          >
+            <Text className="text-base font-bold text-white">
+              + Dodaj produkt
+            </Text>
+          </Pressable>
           {selectedList.items.length === 0 ? (
             <View className="rounded-2xl bg-white p-6">
               <Text className="text-center text-slate-500">
@@ -365,10 +413,10 @@ export function ShoppingListScreen() {
         </ScrollView>
 
         <Modal
-          visible={editingItemId !== null}
+          visible={itemFormMode !== null}
           transparent={true}
           animationType="fade"
-          onRequestClose={() => setEditingItemId(null)}
+          onRequestClose={() => setItemFormMode(null)}
         >
           <KeyboardAvoidingView
             behavior="padding"
@@ -381,7 +429,7 @@ export function ShoppingListScreen() {
             >
               <View className="w-full rounded-2xl bg-white p-5">
                 <Text className="text-lg font-bold text-emerald-900">
-                  Edytuj produkt
+                  {itemFormMode === "add" ? "Dodaj produkt" : "Edytuj produkt"}
                 </Text>
                 <Text className="mt-4 text-sm font-semibold text-slate-600">
                   Nazwa
@@ -393,12 +441,7 @@ export function ShoppingListScreen() {
                   accessibilityLabel="Nazwa produktu"
                 />
                 <Text className="mt-4 text-sm font-semibold text-slate-600">
-                  Ilość (
-                  {
-                    selectedList.items.find((item) => item.id === editingItemId)
-                      ?.unit
-                  }
-                  )
+                  Ilość ({editUnit})
                 </Text>
                 <TextInput
                   value={editWeight}
@@ -407,6 +450,39 @@ export function ShoppingListScreen() {
                   className="mt-1 rounded-xl border border-slate-300 px-3 py-2 text-base text-slate-800"
                   accessibilityLabel="Ilość produktu"
                 />
+                {itemFormMode === "add" && (
+                  <>
+                    <Text className="mt-4 text-sm font-semibold text-slate-600">
+                      Jednostka
+                    </Text>
+                    <View className="mt-2 flex-row gap-2">
+                      {(["g", "ml", "szt"] as const).map((unit) => {
+                        const isSelected = unit === editUnit;
+                        return (
+                          <Pressable
+                            key={unit}
+                            onPress={() => setEditUnit(unit)}
+                            className={`rounded-full border px-4 py-2 ${
+                              isSelected
+                                ? "border-emerald-600 bg-emerald-50"
+                                : "border-slate-300 bg-white"
+                            }`}
+                            accessible={true}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Jednostka ${unit}`}
+                            accessibilityState={{ selected: isSelected }}
+                          >
+                            <Text
+                              className={`text-sm ${isSelected ? "font-semibold text-emerald-900" : "text-slate-700"}`}
+                            >
+                              {unit}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  </>
+                )}
                 <Text className="mt-4 text-sm font-semibold text-slate-600">
                   Kategoria
                 </Text>
@@ -439,7 +515,7 @@ export function ShoppingListScreen() {
                 </View>
                 <View className="mt-5 flex-row justify-end gap-3">
                   <Pressable
-                    onPress={() => setEditingItemId(null)}
+                    onPress={() => setItemFormMode(null)}
                     className="rounded-xl px-4 py-3"
                     accessible={true}
                     accessibilityRole="button"
