@@ -43,11 +43,13 @@ export default function RootLayout() {
             <Stack
                 screenOptions={{
                     headerStyle: {
-                        backgroundColor: '#973112',
+                        backgroundColor: '#ecfdf5',
                     },
-                    headerTintColor: '#fff',
+                    headerTintColor: '#064e3b',
+                    headerShadowVisible: false,
                     headerTitleStyle: {
-                        fontWeight: 'bold',
+                        fontSize: 32,
+                        fontWeight: '700',
                     },
                     headerBackTitle: 'Wstecz',
                 }}>
