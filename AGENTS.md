@@ -29,3 +29,4 @@ This file establishes standard rules for automated agents working on the Moja di
    - Work in branch-ready workflows, creating short-lived sub-branches before processing changes.
    - Write commit messages and pull request titles and descriptions in English.
    - Do not add `Co-authored-by` trailers to commit messages.
+   - Pull requests must target `develop`, never `main` (e.g. `gh pr create --base develop`).
