@@ -1,13 +1,12 @@
 {
   "expo": {
-    "name": "MyDietMobileApp",
-    "slug": "my-diet-mobile-app",
-    "scheme": "mydiet",
+    "name": "Moja dietka",
+    "slug": "moja-dietka",
+    "scheme": "mojadietka",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -15,17 +14,34 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.nikoladlubacz.my-diet-mobile-app"
+      "bundleIdentifier": "com.nikoladlubacz.mojadietka",
+      "appleTeamId": "G2XV7WC85P",
+      "googleServicesFile": "./GoogleService-Info.plist"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.nikoladlubacz.mojadietka"
     },
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic",
+            "enableSceneSupport": true
+          }
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth",
+      "expo-build-properties"
+    ],
     "experiments": {
       "typedRoutes": true
     }

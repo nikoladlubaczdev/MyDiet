@@ -1,4 +1,4 @@
-export type MealCategory = 'ś' | 'o' | 'k' | 'p';
+export type MealCategory = 'ś' | 'o' | 'k' | 'p' | 'sm';
 
 export type WeightUnit = 'g' | 'ml';
 
@@ -18,13 +18,29 @@ export interface Macros {
   WW: number; // węglowodany złożone
 }
 
+export type PersonId = 'nikola' | 'bartek';
+
+export interface Person {
+  id: PersonId;
+  name: string;
+}
+
+export interface RecipeVariant {
+  ingredients: Ingredient[];
+  macros: Macros;
+}
+
 export interface Recipe {
   id: string;
   name: string;
   categories: MealCategory[];
-  ingredients: Ingredient[];
   instructions: string[]; // kroki przygotowania
   tips?: string[];
-  macros: Macros;
   prepTimeMinutes: number; // w minutach
+  // Wariant per osoba; brak wpisu oznacza, że przepis nie jest dla tej osoby.
+  variants: Partial<Record<PersonId, RecipeVariant>>;
+}
+
+export function getRecipeVariant(recipe: Recipe, personId: PersonId): RecipeVariant | undefined {
+  return recipe.variants[personId];
 }

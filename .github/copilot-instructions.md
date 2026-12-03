@@ -1,4 +1,4 @@
-# MyDiet - GitHub Copilot Custom Instructions
+# Moja dietka - GitHub Copilot Custom Instructions
 
 ## 1. Oszczędzanie kredytów i optymalizacja zapytań (Cost Optimization)
 
