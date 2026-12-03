@@ -8,6 +8,7 @@ export interface ShoppingListItem {
   unit: WeightUnit;
   isChecked: boolean;
   categoryId?: ProductCategoryId;
+  sourceMeals?: string[];
 }
 
 export interface ShoppingList {
