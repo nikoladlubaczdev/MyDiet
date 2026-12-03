@@ -6,6 +6,8 @@ import {
   createHousehold,
   createInviteUrl,
   getHouseholdErrorMessage,
+  leaveHousehold,
+  setDisplayName,
 } from '../features/household/services/householdService';
 import { useHouseholdStore } from '../features/household/stores/useHouseholdStore';
 import { saveRemotePlan } from '../features/household/services/planSyncService';
@@ -15,11 +17,19 @@ import { useShoppingListStore } from '../features/shopping-list/stores/useShoppi
 import { usePlanStore } from '../features/plan/stores/usePlanStore';
 
 const MAX_HOUSEHOLD_MEMBERS = 2;
+const MAX_NAME_LENGTH = 40;
+
+function cleanName(value: string | undefined): string {
+  return (value ?? '').trim().slice(0, MAX_NAME_LENGTH);
+}
 
 export default function SettingsScreen() {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const householdId = useHouseholdStore((state) => state.householdId);
+  const householdName = useHouseholdStore((state) => state.householdName);
   const memberIds = useHouseholdStore((state) => state.memberIds);
+  const memberNames = useHouseholdStore((state) => state.memberNames);
+  const displayName = useHouseholdStore((state) => state.displayName);
   const syncError = useHouseholdStore((state) => state.syncError);
   const setSyncError = useHouseholdStore((state) => state.setSyncError);
   const [isBusy, setIsBusy] = useState(false);
@@ -52,9 +62,54 @@ export default function SettingsScreen() {
     });
   };
 
+  const handleSetDisplayName = () => {
+    if (!uid) return;
+    Alert.prompt(
+      'Twoja nazwa',
+      'Tak będzie widoczna dla członków gospodarstwa',
+      [
+        { text: 'Anuluj', style: 'cancel' },
+        {
+          text: 'Zapisz',
+          onPress: (value?: string) => {
+            const name = cleanName(value);
+            if (!name) {
+              Alert.alert('Podaj nazwę', 'Nazwa nie może być pusta.');
+              return;
+            }
+            runAction(() => setDisplayName(uid, householdId, name));
+          },
+        },
+      ],
+      'plain-text',
+      displayName ?? '',
+      'default',
+    );
+  };
+
   const handleCreateHousehold = () => {
     if (!uid) return;
-    runAction(() => createHousehold(uid));
+    Alert.prompt(
+      'Nowe gospodarstwo',
+      'Podaj nazwę gospodarstwa',
+      [
+        { text: 'Anuluj', style: 'cancel' },
+        {
+          text: 'Utwórz',
+          onPress: (value?: string) => {
+            const name = cleanName(value);
+            if (!name) {
+              Alert.alert('Podaj nazwę', 'Nazwa gospodarstwa nie może być pusta.');
+              return;
+            }
+            runAction(() => createHousehold(uid, name, displayName));
+          },
+        },
+      ],
+      'plain-text',
+      '',
+      'default',
+    );
   };
 
   const handleInvite = () => {
@@ -65,10 +120,43 @@ export default function SettingsScreen() {
     });
   };
 
+  const handleLeave = () => {
+    if (!uid || !householdId) return;
+    Alert.alert(
+      'Opuścić gospodarstwo?',
+      'Przestaniecie się synchronizować. Dane na tym telefonie zostaną.',
+      [
+        { text: 'Anuluj', style: 'cancel' },
+        {
+          text: 'Opuść',
+          style: 'destructive',
+          onPress: () => runAction(() => leaveHousehold(uid, householdId)),
+        },
+      ]
+    );
+  };
+
   const canInvite = memberIds.length < MAX_HOUSEHOLD_MEMBERS;
+  const memberLabels = memberIds.map(
+    (id) => memberNames[id] ?? (id === uid ? displayName : null) ?? 'Bez nazwy',
+  );
 
   return (
     <ScrollView className="flex-1 bg-amber-50" contentContainerClassName="gap-6 p-4">
+      <View className="gap-3 rounded-xl bg-white p-4">
+        <Text className="text-lg font-bold text-stone-800">Twoje konto</Text>
+        <View className="gap-1 rounded-lg bg-amber-50 p-3">
+          <Text className="text-xs text-stone-500">Twoja nazwa</Text>
+          <Text className="text-base font-semibold text-stone-800">{displayName ?? 'Nie ustawiono'}</Text>
+        </View>
+        <Pressable
+          onPress={handleSetDisplayName}
+          disabled={isBusy}
+          className="items-center rounded-lg border border-[#973112] py-3">
+          <Text className="font-semibold text-[#973112]">{displayName ? 'Zmień nazwę' : 'Ustaw nazwę'}</Text>
+        </Pressable>
+      </View>
+
       <View className="gap-3 rounded-xl bg-white p-4">
         <Text className="text-lg font-bold text-stone-800">Gospodarstwo</Text>
 
@@ -89,10 +177,12 @@ export default function SettingsScreen() {
         {householdId && (
           <>
             <Text className="text-stone-600">
-              Członkowie: {memberIds.length} z {MAX_HOUSEHOLD_MEMBERS}
+              Członkowie: {memberLabels.join(', ')} ({memberIds.length} z {MAX_HOUSEHOLD_MEMBERS})
             </Text>
             <View className="gap-1 rounded-lg bg-amber-50 p-3">
-              <Text className="text-xs text-stone-500">ID gospodarstwa</Text>
+              <Text className="text-xs text-stone-500">Nazwa gospodarstwa</Text>
+              <Text className="text-base font-semibold text-stone-800">{householdName ?? 'Bez nazwy'}</Text>
+              <Text className="mt-2 text-xs text-stone-500">ID gospodarstwa</Text>
               <Text selectable className="text-sm text-stone-800">{householdId}</Text>
               <Text className="mt-2 text-sm text-stone-700">
                 {syncError ? `Błąd synchronizacji: ${syncError}` : 'Synchronizacja aktywna'}
@@ -108,14 +198,22 @@ export default function SettingsScreen() {
               <Text className="font-semibold text-[#973112]">Synchronizuj teraz</Text>
             </Pressable>
             {canInvite && (
-              <Pressable
-                onPress={handleInvite}
-                disabled={isBusy}
-                className="items-center rounded-lg bg-[#973112] py-3">
-                <Text className="font-semibold text-white">Wyślij zaproszenie</Text>
-              </Pressable>
+              <>
+                <Pressable
+                  onPress={handleInvite}
+                  disabled={isBusy}
+                  className="items-center rounded-lg bg-[#973112] py-3">
+                  <Text className="font-semibold text-white">Wyślij zaproszenie</Text>
+                </Pressable>
+                <Text className="text-xs text-stone-500">Link jest ważny 24 godziny.</Text>
+              </>
             )}
-            <Text className="text-xs text-stone-500">Link jest ważny 24 godziny.</Text>
+            <Pressable
+              onPress={handleLeave}
+              disabled={isBusy}
+              className="items-center rounded-lg border border-red-700 py-3">
+              <Text className="font-semibold text-red-700">Opuść gospodarstwo</Text>
+            </Pressable>
           </>
         )}
 

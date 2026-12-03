@@ -1,6 +1,8 @@
 import {
+  arrayRemove,
   arrayUnion,
   collection,
+  deleteField,
   doc,
   getFirestore,
   onSnapshot,
@@ -10,6 +12,12 @@ import {
   Timestamp,
   writeBatch,
 } from '@react-native-firebase/firestore';
+
+export interface HouseholdSnapshot {
+  memberIds: string[];
+  name: string | null;
+  memberNames: Record<string, string | null>;
+}
 
 const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_HOUSEHOLD_MEMBERS = 2;
@@ -32,25 +40,65 @@ export function getHouseholdErrorMessage(error: unknown): string {
   return code ? `Błąd Firebase: ${code}` : 'Coś poszło nie tak. Spróbuj ponownie.';
 }
 
-export function subscribeToUserHouseholdId(uid: string, listener: (householdId: string | null) => void): () => void {
+export interface UserProfile {
+  householdId: string | null;
+  displayName: string | null;
+}
+
+export function subscribeToUserProfile(uid: string, listener: (profile: UserProfile) => void): () => void {
   return onSnapshot(doc(getFirestore(), 'users', uid), (snapshot) => {
-    listener((snapshot.data()?.householdId as string | undefined) ?? null);
+    listener({
+      householdId: (snapshot.data()?.householdId as string | undefined) ?? null,
+      displayName: (snapshot.data()?.displayName as string | undefined) ?? null,
+    });
   });
 }
 
-export function subscribeToHouseholdMembers(householdId: string, listener: (memberIds: string[]) => void): () => void {
+export function subscribeToHousehold(householdId: string, listener: (household: HouseholdSnapshot) => void): () => void {
   return onSnapshot(doc(getFirestore(), 'households', householdId), (snapshot) => {
-    listener((snapshot.data()?.memberIds as string[] | undefined) ?? []);
+    listener({
+      memberIds: (snapshot.data()?.memberIds as string[] | undefined) ?? [],
+      name: (snapshot.data()?.name as string | undefined) ?? null,
+      memberNames: (snapshot.data()?.memberNames as Record<string, string | null> | undefined) ?? {},
+    });
   });
 }
 
-export async function createHousehold(uid: string): Promise<void> {
+export async function createHousehold(uid: string, name: string, displayName: string | null): Promise<void> {
   const db = getFirestore();
   const householdRef = doc(collection(db, 'households'));
   const batch = writeBatch(db);
 
-  batch.set(householdRef, { memberIds: [uid], createdAt: serverTimestamp() });
-  batch.set(doc(db, 'users', uid), { householdId: householdRef.id });
+  batch.set(householdRef, {
+    name,
+    memberIds: [uid],
+    memberNames: { [uid]: displayName },
+    createdAt: serverTimestamp(),
+  });
+  batch.set(doc(db, 'users', uid), { householdId: householdRef.id }, { merge: true });
+  await batch.commit();
+}
+
+export async function leaveHousehold(uid: string, householdId: string): Promise<void> {
+  const db = getFirestore();
+  const batch = writeBatch(db);
+
+  batch.update(doc(db, 'households', householdId), {
+    memberIds: arrayRemove(uid),
+    [`memberNames.${uid}`]: deleteField(),
+  });
+  batch.update(doc(db, 'users', uid), { householdId: null });
+  await batch.commit();
+}
+
+export async function setDisplayName(uid: string, householdId: string | null, displayName: string): Promise<void> {
+  const db = getFirestore();
+  const batch = writeBatch(db);
+
+  batch.set(doc(db, 'users', uid), { displayName }, { merge: true });
+  if (householdId) {
+    batch.update(doc(db, 'households', householdId), { [`memberNames.${uid}`]: displayName });
+  }
   await batch.commit();
 }
 
@@ -84,6 +132,7 @@ export async function joinHousehold(inviteId: string, uid: string): Promise<void
     const userRef = doc(db, 'users', uid);
     const userSnapshot = await transaction.get(userRef);
     const currentHouseholdId = userSnapshot.data()?.householdId as string | undefined;
+    const displayName = (userSnapshot.data()?.displayName as string | undefined) ?? null;
 
     if (currentHouseholdId === householdId) {
       return;
@@ -100,7 +149,7 @@ export async function joinHousehold(inviteId: string, uid: string): Promise<void
       throw new HouseholdError('To gospodarstwo ma już dwóch członków.');
     }
 
-    transaction.update(householdRef, { memberIds: arrayUnion(uid) });
-    transaction.set(userRef, { householdId });
+    transaction.update(householdRef, { memberIds: arrayUnion(uid), [`memberNames.${uid}`]: displayName });
+    transaction.set(userRef, { householdId }, { merge: true });
   });
 }

@@ -48,6 +48,7 @@ export default function RootLayout() {
                     headerTitleStyle: {
                         fontWeight: 'bold',
                     },
+                    headerBackTitle: 'Wstecz',
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} />

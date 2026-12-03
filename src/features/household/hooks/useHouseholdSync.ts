@@ -5,8 +5,8 @@ import { useAuthStore } from '../../auth/stores/useAuthStore';
 import {
   getHouseholdErrorMessage,
   joinHousehold,
-  subscribeToHouseholdMembers,
-  subscribeToUserHouseholdId,
+  subscribeToHousehold,
+  subscribeToUserProfile,
 } from '../services/householdService';
 import { useHouseholdStore } from '../stores/useHouseholdStore';
 
@@ -15,7 +15,8 @@ export function useHouseholdSync() {
   const householdId = useHouseholdStore((state) => state.householdId);
   const pendingInviteId = useHouseholdStore((state) => state.pendingInviteId);
   const setHouseholdId = useHouseholdStore((state) => state.setHouseholdId);
-  const setMemberIds = useHouseholdStore((state) => state.setMemberIds);
+  const setHousehold = useHouseholdStore((state) => state.setHousehold);
+  const setDisplayName = useHouseholdStore((state) => state.setDisplayName);
   const setPendingInviteId = useHouseholdStore((state) => state.setPendingInviteId);
 
   useEffect(() => {
@@ -34,19 +35,24 @@ export function useHouseholdSync() {
   useEffect(() => {
     if (!uid) {
       setHouseholdId(null);
-      setMemberIds([]);
+      setDisplayName(null);
+      setHousehold({ memberIds: [], name: null, memberNames: {} });
       return;
     }
-    return subscribeToUserHouseholdId(uid, setHouseholdId);
-  }, [uid, setHouseholdId, setMemberIds]);
+    return subscribeToUserProfile(uid, (profile) => {
+      setHouseholdId(profile.householdId);
+      setDisplayName(profile.displayName);
+    });
+  }, [uid, setHouseholdId, setDisplayName, setHousehold]);
 
   useEffect(() => {
     if (!householdId) {
-      setMemberIds([]);
+      setHousehold({ memberIds: [], name: null, memberNames: {} });
       return;
     }
-    return subscribeToHouseholdMembers(householdId, setMemberIds);
-  }, [householdId, setMemberIds]);
+    return subscribeToHousehold(householdId, setHousehold);
+  }, [householdId, setHousehold]);
+
 
   useEffect(() => {
     if (!uid || !pendingInviteId) {
