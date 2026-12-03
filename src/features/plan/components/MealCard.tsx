@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View, Pressable } from 'react-native';
+import { Alert, Text, View, Pressable } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { usePlanStore } from '../stores/usePlanStore';
 import { getRecipeVariant } from '@/shared/types/recipe';
@@ -71,9 +71,25 @@ export function MealCard({
   const otherPersonName = nameFor(otherPerson);
   const canCopyToOther = Boolean(getRecipeVariant(recipe, personFor(otherPerson)));
 
+  const confirmRemove = () => {
+    Alert.alert('Usunąć ten posiłek?', recipe.name, [
+      { text: 'Anuluj', style: 'cancel' },
+      {
+        text: 'Usuń',
+        style: 'destructive',
+        onPress: () => {
+          removeMeal(date, person, mealSlot);
+          setIsExpanded(false);
+        },
+      },
+    ]);
+  };
+
   return (
     <Pressable
       onPress={() => setIsExpanded(!isExpanded)}
+      onLongPress={readonly ? undefined : confirmRemove}
+      delayLongPress={500}
       className={`rounded-lg border bg-white p-3 ${
         isSharedRecipe ? 'border-2 border-emerald-400' : 'border-amber-200'
       } ${
@@ -168,23 +184,6 @@ export function MealCard({
           </View>
 
           <Text className="mt-2 text-xs text-slate-600">⏱️ Czas przygotowania: {recipe.prepTimeMinutes} min</Text>
-
-          {!readonly && (
-            <View className="mt-4 flex-row gap-2">
-              <Pressable
-                onPress={() => {
-                  removeMeal(date, person, mealSlot);
-                  setIsExpanded(false);
-                }}
-                className="flex-1 rounded-lg bg-red-100 py-2"
-                accessible={true}
-                accessibilityRole="button"
-                accessibilityLabel="Usuń"
-              >
-                <Text className="text-center text-xs font-semibold text-red-900">Usuń</Text>
-              </Pressable>
-            </View>
-          )}
         </View>
       )}
 
