@@ -54,7 +54,14 @@ export default function RootLayout() {
                     headerBackTitle: 'Wstecz',
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} />
+                <Stack.Screen
+                    name="settings"
+                    options={{
+                        title: 'Ustawienia',
+                        headerBackButtonDisplayMode: 'minimal',
+                        headerTintColor: '#059669',
+                    }}
+                />
             </Stack>
             <RemoteChangeBanner />
             <StatusBar style="auto" />

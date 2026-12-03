@@ -22,7 +22,7 @@ function ShoppingHeaderLeft() {
             accessibilityRole="button"
             accessibilityLabel="Wróć do list zakupów"
         >
-            <Text className="text-base font-semibold text-emerald-700">‹ Listy</Text>
+            <Ionicons name="chevron-back" color="#059669" size={30} />
         </Pressable>
     );
 }
