@@ -10,6 +10,7 @@ import { useAuthStore } from '../features/auth/stores/useAuthStore';
 import { useHouseholdSync } from '../features/household/hooks/useHouseholdSync';
 import { useShoppingListSync } from '../features/household/hooks/useShoppingListSync';
 import { usePlanSync } from '../features/household/hooks/usePlanSync';
+import { RemoteChangeBanner } from '../features/household/components/RemoteChangeBanner';
 
 export default function RootLayout() {
     const status = useAuthStore((state) => state.status);
@@ -23,7 +24,7 @@ export default function RootLayout() {
     if (status === 'loading') {
         return (
             <View className="flex-1 items-center justify-center bg-amber-50">
-                <ActivityIndicator size="large" color="#973112" />
+                <ActivityIndicator size="large" color="#059669" />
             </View>
         );
     }
@@ -42,17 +43,27 @@ export default function RootLayout() {
             <Stack
                 screenOptions={{
                     headerStyle: {
-                        backgroundColor: '#973112',
+                        backgroundColor: '#ecfdf5',
                     },
-                    headerTintColor: '#fff',
+                    headerTintColor: '#064e3b',
+                    headerShadowVisible: false,
                     headerTitleStyle: {
-                        fontWeight: 'bold',
+                        fontSize: 32,
+                        fontWeight: '700',
                     },
                     headerBackTitle: 'Wstecz',
                 }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} />
+                <Stack.Screen
+                    name="settings"
+                    options={{
+                        title: 'Ustawienia',
+                        headerBackButtonDisplayMode: 'minimal',
+                        headerTintColor: '#059669',
+                    }}
+                />
             </Stack>
+            <RemoteChangeBanner />
             <StatusBar style="auto" />
         </>
     );

@@ -34,6 +34,14 @@ export default function SettingsScreen() {
   const memberPersons = useHouseholdStore((state) => state.memberPersons);
   const displayName = useHouseholdStore((state) => state.displayName);
   const syncError = useHouseholdStore((state) => state.syncError);
+  const planSyncState = useHouseholdStore((state) => state.planSyncState);
+  const shoppingSyncState = useHouseholdStore((state) => state.shoppingSyncState);
+  const syncStatusLabel =
+    planSyncState === 'offline' || shoppingSyncState === 'offline'
+      ? 'Offline - zmiany wyślą się później'
+      : planSyncState === 'pending' || shoppingSyncState === 'pending'
+        ? 'Wysyłanie zmian...'
+        : 'Zsynchronizowano';
   const setSyncError = useHouseholdStore((state) => state.setSyncError);
   const [isBusy, setIsBusy] = useState(false);
   const [lastManualSync, setLastManualSync] = useState<string | null>(null);
@@ -53,9 +61,10 @@ export default function SettingsScreen() {
     if (!householdId) return;
     runAction(async () => {
       try {
+        if (!uid) return;
         await Promise.all([
-          saveRemoteShoppingLists(householdId, useShoppingListStore.getState().lists),
-          saveRemotePlan(householdId, usePlanStore.getState().plan),
+          saveRemoteShoppingLists(householdId, useShoppingListStore.getState().lists, uid),
+          saveRemotePlan(householdId, usePlanStore.getState().plan, uid),
         ]);
         setSyncError(null);
         setLastManualSync(new Date().toLocaleTimeString('pl-PL'));
@@ -137,13 +146,19 @@ export default function SettingsScreen() {
     if (!uid || !householdId) return;
     Alert.alert(
       'Opuścić gospodarstwo?',
-      'Przestaniecie się synchronizować. Dane na tym telefonie zostaną.',
+      'Przestaniecie się synchronizować. Plan i listy zakupów na tym telefonie zostaną usunięte.',
       [
         { text: 'Anuluj', style: 'cancel' },
         {
           text: 'Opuść',
           style: 'destructive',
-          onPress: () => runAction(() => leaveHousehold(uid, householdId)),
+          onPress: () =>
+            runAction(async () => {
+              await leaveHousehold(uid, householdId);
+              // Only clear after the server confirms, so unsynced data isn't lost on failure.
+              usePlanStore.getState().clearLocal();
+              useShoppingListStore.getState().clearLocal();
+            }),
         },
       ]
     );
@@ -152,7 +167,7 @@ export default function SettingsScreen() {
   const canInvite = memberIds.length < MAX_HOUSEHOLD_MEMBERS;
   const memberLabels = memberIds.map((id) => {
     const personName = memberPersons[id] ? getPersonName(memberPersons[id] as PersonId) : null;
-    return personName ?? memberNames[id] ?? (id === uid ? displayName : null) ?? 'Bez nazwy';
+    return memberNames[id] ?? (id === uid ? displayName : null) ?? personName ?? 'Bez nazwy';
   });
 
   return (
@@ -166,8 +181,8 @@ export default function SettingsScreen() {
         <Pressable
           onPress={handleSetDisplayName}
           disabled={isBusy}
-          className="items-center rounded-lg border border-[#973112] py-3">
-          <Text className="font-semibold text-[#973112]">{displayName ? 'Zmień nazwę' : 'Ustaw nazwę'}</Text>
+          className="items-center rounded-lg border border-[#059669] py-3">
+          <Text className="font-semibold text-[#059669]">{displayName ? 'Zmień nazwę' : 'Ustaw nazwę'}</Text>
         </Pressable>
       </View>
 
@@ -182,7 +197,7 @@ export default function SettingsScreen() {
             <Pressable
               onPress={handleCreateHousehold}
               disabled={isBusy}
-              className="items-center rounded-lg bg-[#973112] py-3">
+              className="items-center rounded-lg bg-[#059669] py-3">
               <Text className="font-semibold text-white">Utwórz gospodarstwo</Text>
             </Pressable>
           </>
@@ -199,7 +214,9 @@ export default function SettingsScreen() {
               <Text className="mt-2 text-xs text-stone-500">ID gospodarstwa</Text>
               <Text selectable className="text-sm text-stone-800">{householdId}</Text>
               <Text className="mt-2 text-sm text-stone-700">
-                {syncError ? `Błąd synchronizacji: ${syncError}` : 'Synchronizacja aktywna'}
+                {syncError
+                  ? `Błąd synchronizacji: ${syncError}`
+                  : syncStatusLabel}
               </Text>
               {lastManualSync && (
                 <Text className="text-xs text-stone-500">Ostatnia ręczna synchronizacja: {lastManualSync}</Text>
@@ -208,15 +225,15 @@ export default function SettingsScreen() {
             <Pressable
               onPress={handleSyncNow}
               disabled={isBusy}
-              className="items-center rounded-lg border border-[#973112] py-3">
-              <Text className="font-semibold text-[#973112]">Synchronizuj teraz</Text>
+              className="items-center rounded-lg border border-[#059669] py-3">
+              <Text className="font-semibold text-[#059669]">Synchronizuj teraz</Text>
             </Pressable>
             {canInvite && (
               <>
                 <Pressable
                   onPress={handleInvite}
                   disabled={isBusy}
-                  className="items-center rounded-lg bg-[#973112] py-3">
+                  className="items-center rounded-lg bg-[#059669] py-3">
                   <Text className="font-semibold text-white">Wyślij zaproszenie</Text>
                 </Pressable>
                 <Text className="text-xs text-stone-500">Link jest ważny 24 godziny.</Text>
@@ -231,7 +248,7 @@ export default function SettingsScreen() {
           </>
         )}
 
-        {isBusy && <ActivityIndicator color="#973112" />}
+        {isBusy && <ActivityIndicator color="#059669" />}
       </View>
 
       <Pressable

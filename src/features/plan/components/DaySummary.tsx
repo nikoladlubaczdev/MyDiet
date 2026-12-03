@@ -67,7 +67,7 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
   if (!hasAnyMeals) {
     return (
       <View className="mx-2 mt-4 items-center rounded-lg border border-amber-200 bg-white p-6">
-        <Ionicons name="calendar-outline" size={32} color="#b45309" />
+        <Ionicons name="calendar-outline" size={32} color="#047857" />
         <Text className="mt-2 text-center text-base font-semibold text-amber-900">
           Brak zaplanowanych posiłków
         </Text>

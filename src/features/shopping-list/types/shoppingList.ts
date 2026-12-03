@@ -1,4 +1,5 @@
-import type { WeightUnit } from '@/shared/types/recipe';
+import type { WeightUnit } from "@/shared/types/recipe";
+import type { ProductCategoryId } from "../data/productCategories";
 
 export interface ShoppingListItem {
   id: string;
@@ -6,6 +7,7 @@ export interface ShoppingListItem {
   weight: number;
   unit: WeightUnit;
   isChecked: boolean;
+  categoryId?: ProductCategoryId;
 }
 
 export interface ShoppingList {

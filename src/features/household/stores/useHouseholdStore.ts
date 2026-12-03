@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { PersonId } from '../../../shared/types/recipe';
+import type { SyncState } from '../types/syncStatus';
 
 interface HouseholdStore {
   householdId: string | null;
@@ -10,6 +11,8 @@ interface HouseholdStore {
   displayName: string | null;
   pendingInviteId: string | null;
   syncError: string | null;
+  planSyncState: SyncState;
+  shoppingSyncState: SyncState;
   setHouseholdId: (householdId: string | null) => void;
   setHousehold: (household: {
     memberIds: string[];
@@ -18,8 +21,10 @@ interface HouseholdStore {
     memberPersons: Record<string, PersonId>;
   }) => void;
   setDisplayName: (displayName: string | null) => void;
-  setPendingInviteId: (inviteId: string | null) => void;
+  setPendingInviteId: (pendingInviteId: string | null) => void;
   setSyncError: (message: string | null) => void;
+  setPlanSyncState: (state: SyncState) => void;
+  setShoppingSyncState: (state: SyncState) => void;
 }
 
 export const useHouseholdStore = create<HouseholdStore>()((set) => ({
@@ -31,10 +36,14 @@ export const useHouseholdStore = create<HouseholdStore>()((set) => ({
   displayName: null,
   pendingInviteId: null,
   syncError: null,
+  planSyncState: 'synced',
+  shoppingSyncState: 'synced',
   setHouseholdId: (householdId) => set({ householdId }),
   setHousehold: ({ memberIds, name, memberNames, memberPersons }) =>
     set({ memberIds, householdName: name, memberNames, memberPersons }),
   setDisplayName: (displayName) => set({ displayName }),
   setPendingInviteId: (pendingInviteId) => set({ pendingInviteId }),
   setSyncError: (syncError) => set({ syncError }),
+  setPlanSyncState: (planSyncState) => set({ planSyncState }),
+  setShoppingSyncState: (shoppingSyncState) => set({ shoppingSyncState }),
 }));

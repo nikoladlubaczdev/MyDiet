@@ -39,7 +39,7 @@ export default function LoginScreen() {
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       className="flex-1 justify-center bg-amber-50 px-6">
-      <Text className="mb-2 text-center text-3xl font-bold text-[#973112]">Moja dietka</Text>
+      <Text className="mb-2 text-center text-3xl font-bold text-[#059669]">Moja dietka</Text>
       <Text className="mb-8 text-center text-base text-slate-500">
         {isRegister ? 'Załóż konto' : 'Zaloguj się, aby kontynuować'}
       </Text>
@@ -70,7 +70,7 @@ export default function LoginScreen() {
         {error ? <Text className="text-center text-sm text-red-600">{error}</Text> : null}
 
         <Pressable
-          className={`items-center rounded-xl bg-[#973112] py-3 ${isSubmitting ? 'opacity-60' : ''}`}
+          className={`items-center rounded-xl bg-[#059669] py-3 ${isSubmitting ? 'opacity-60' : ''}`}
           disabled={isSubmitting || !email.trim() || !password}
           onPress={handleSubmit}>
           <Text className="text-base font-semibold text-white">

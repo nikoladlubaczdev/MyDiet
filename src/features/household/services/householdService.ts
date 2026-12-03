@@ -91,15 +91,27 @@ export async function createHousehold(
 
 export async function leaveHousehold(uid: string, householdId: string): Promise<void> {
   const db = getFirestore();
-  const batch = writeBatch(db);
+  const householdRef = doc(db, 'households', householdId);
 
-  batch.update(doc(db, 'households', householdId), {
-    memberIds: arrayRemove(uid),
-    [`memberNames.${uid}`]: deleteField(),
-    [`memberPersons.${uid}`]: deleteField(),
+  // Transaction, so a concurrent join or leave can't be lost when we decide to delete.
+  await runTransaction(db, async (transaction) => {
+    const snapshot = await transaction.get(householdRef);
+    const memberIds = (snapshot.data()?.memberIds as string[] | undefined) ?? [];
+
+    if (memberIds.filter((id) => id !== uid).length === 0) {
+      // Last member: Firestore doesn't cascade subcollections, so delete the synced data too.
+      transaction.delete(doc(db, 'households', householdId, 'sync', 'plan'));
+      transaction.delete(doc(db, 'households', householdId, 'sync', 'shoppingLists'));
+      transaction.delete(householdRef);
+    } else {
+      transaction.update(householdRef, {
+        memberIds: arrayRemove(uid),
+        [`memberNames.${uid}`]: deleteField(),
+        [`memberPersons.${uid}`]: deleteField(),
+      });
+    }
+    transaction.update(doc(db, 'users', uid), { householdId: null });
   });
-  batch.update(doc(db, 'users', uid), { householdId: null });
-  await batch.commit();
 }
 
 export async function setDisplayName(uid: string, householdId: string | null, displayName: string): Promise<void> {

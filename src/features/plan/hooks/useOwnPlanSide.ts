@@ -1,6 +1,6 @@
 import { useAuthStore } from '../../auth/stores/useAuthStore';
 import { useHouseholdStore } from '../../household/stores/useHouseholdStore';
-import { getPersonName } from '../../../shared/data/people';
+import { PEOPLE, getPersonName } from '../../../shared/data/people';
 import type { PersonId } from '../../../shared/types/recipe';
 
 export type PlanSide = 'you' | 'partner';
@@ -15,14 +15,23 @@ const DEFAULT_PERSON_BY_SIDE: Record<PlanSide, PersonId> = { you: 'nikola', part
 export function useOwnPlanSide() {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const memberIds = useHouseholdStore((state) => state.memberIds);
+  const memberNames = useHouseholdStore((state) => state.memberNames);
   const memberPersons = useHouseholdStore((state) => state.memberPersons);
 
   const isCurrentUserPartner = memberIds.length > 1 && memberIds[0] !== uid;
   const ownSide: PlanSide = isCurrentUserPartner ? 'partner' : 'you';
 
+  // The member's name is what they chose, so it wins over the stored person id,
+  // which can be stale and make both columns show the same person.
+  const personForMember = (memberUid: string): PersonId | undefined => {
+    const name = memberNames[memberUid]?.trim().toLowerCase();
+    const byName = name ? PEOPLE.find((person) => person.name.toLowerCase() === name) : undefined;
+    return byName?.id ?? memberPersons[memberUid];
+  };
+
   const explicitPersonFor = (side: PlanSide): PersonId | undefined => {
     const memberUid = side === 'you' ? memberIds[0] : memberIds[1];
-    return memberUid ? memberPersons[memberUid] : undefined;
+    return memberUid ? personForMember(memberUid) : undefined;
   };
 
   // Fallback for a side without an assigned person (e.g. partner not joined yet).

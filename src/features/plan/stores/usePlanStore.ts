@@ -22,8 +22,10 @@ export interface PlanStoreState {
   removeMeal: (date: string, person: 'you' | 'partner', mealSlot: string) => void;
   editServings: (date: string, person: 'you' | 'partner', mealSlot: string, servings: number) => void;
   copyDayMeals: (fromDate: string, fromPerson: 'you' | 'partner', toDate: string, toPerson: 'you' | 'partner') => void;
+  clearDayMeals: (date: string) => void;
   getMealForSlot: (date: string, person: 'you' | 'partner', mealSlot: string) => MealPlan | null;
   getDayPlan: (date: string, person: 'you' | 'partner') => Record<string, MealPlan | null>;
+  clearLocal: () => void;
 }
 
 const MEAL_SLOTS = ['Śniadanie', 'II Śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja'];
@@ -124,12 +126,28 @@ export const usePlanStore = create<PlanStoreState>()(
         });
       },
 
+      clearDayMeals: (date) => {
+        set((state) => {
+          if (!state.plan[date]) return state;
+          return {
+            plan: {
+              ...state.plan,
+              [date]: createEmptyDayPlan(),
+            },
+          };
+        });
+      },
+
       getMealForSlot: (date, person, mealSlot) => {
         return get().plan[date]?.[person]?.[mealSlot] || null;
       },
 
       getDayPlan: (date, person) => {
         return get().plan[date]?.[person] || createEmptyDayPlan()[person];
+      },
+
+      clearLocal: () => {
+        set({ plan: {} });
       },
     }),
     {

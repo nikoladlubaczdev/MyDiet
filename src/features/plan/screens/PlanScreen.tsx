@@ -65,6 +65,22 @@ export function PlanScreen() {
     hasMeals(getPreviousDate(selectedDate), person)
   );
 
+  const clearDayMeals = usePlanStore((state) => state.clearDayMeals);
+  const canClearDay = (['you', 'partner'] as PersonKey[]).some((person) =>
+    hasMeals(selectedDate, person)
+  );
+
+  const handleClearDay = () => {
+    Alert.alert(
+      'Usunąć wszystkie posiłki?',
+      'Zostaną usunięte posiłki z tego dnia dla obu osób.',
+      [
+        { text: 'Anuluj', style: 'cancel' },
+        { text: 'Usuń', style: 'destructive', onPress: () => clearDayMeals(selectedDate) },
+      ]
+    );
+  };
+
   const handleOpenAddRecipe = (mealSlot: string, person: PersonKey) => {
     setSelectedMealSlot(mealSlot);
     setSelectedPerson(person);
@@ -128,7 +144,7 @@ export function PlanScreen() {
       <DaysCarousel selectedDate={selectedDate} onSelectDate={setSelectedDate} />
 
       {mode === 'edit' && (
-        <View className="flex-row px-4 py-2">
+        <View className="flex-row justify-between px-4 py-2">
           <Pressable
             onPress={copyFromYesterday}
             disabled={!canCopyFromYesterday}
@@ -137,8 +153,19 @@ export function PlanScreen() {
             className={`flex-row items-center gap-1.5 self-center rounded-full border border-amber-200 bg-white px-4 py-2 ${canCopyFromYesterday ? '' : 'opacity-50'
               }`}
           >
-            <Ionicons name="copy-outline" size={16} color="#b45309" />
+            <Ionicons name="copy-outline" size={16} color="#047857" />
             <Text className="text-sm font-semibold text-amber-900">Skopiuj z wczoraj</Text>
+          </Pressable>
+          <Pressable
+            onPress={handleClearDay}
+            disabled={!canClearDay}
+            accessibilityRole="button"
+            accessibilityLabel="Usuń wszystkie posiłki"
+            className={`flex-row items-center gap-1.5 self-center rounded-full border border-amber-200 bg-white px-4 py-2 ${canClearDay ? '' : 'opacity-50'
+              }`}
+          >
+            <Ionicons name="trash-outline" size={16} color="#b91c1c" />
+            <Text className="text-sm font-semibold text-amber-900">Usuń wszystkie</Text>
           </Pressable>
         </View>
       )}
