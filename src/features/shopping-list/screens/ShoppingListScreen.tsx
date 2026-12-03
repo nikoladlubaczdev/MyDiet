@@ -193,7 +193,7 @@ export function ShoppingListScreen() {
     );
     return (
       <View className="flex-1 bg-emerald-50">
-        <View className="px-4 pb-2 pt-3">
+        <View className="px-4 pb-2 pt-6">
           <View className="flex-row items-center justify-between">
             <Text className="flex-1 text-xl font-bold text-emerald-900" numberOfLines={1}>
               Lista {selectedList.name}
