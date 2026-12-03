@@ -3,7 +3,7 @@ import type { MealCategory, PersonId, Recipe } from '@/shared/types/recipe';
 import { getRecipeVariant } from '@/shared/types/recipe';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 interface AddRecipeBottomSheetProps {
   isVisible: boolean;
@@ -155,7 +155,7 @@ export function AddRecipeBottomSheet({
   );
   const [searchQuery, setSearchQuery] = useState('');
   const { recipes: allRecipes, categories } = useRecipes({
-    category: selectedCategory,
+    category: searchQuery.trim() ? undefined : selectedCategory,
     search: searchQuery.trim(),
   });
   const recipes = useMemo(
@@ -183,7 +183,10 @@ export function AddRecipeBottomSheet({
       presentationStyle="overFullScreen"
       onRequestClose={onClose}
     >
-      <View className="flex-1 justify-end bg-black/40">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        className="flex-1 justify-end bg-black/40"
+      >
         <Pressable
           className="flex-1"
           onPress={onClose}
@@ -210,7 +213,7 @@ export function AddRecipeBottomSheet({
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
           />
-          <ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled">
             <View>
               <RecipesList
                 recipes={recipes}
@@ -221,7 +224,7 @@ export function AddRecipeBottomSheet({
             </View>
           </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

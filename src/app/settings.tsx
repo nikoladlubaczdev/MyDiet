@@ -181,8 +181,8 @@ export default function SettingsScreen() {
         <Pressable
           onPress={handleSetDisplayName}
           disabled={isBusy}
-          className="items-center rounded-lg border border-[#973112] py-3">
-          <Text className="font-semibold text-[#973112]">{displayName ? 'Zmień nazwę' : 'Ustaw nazwę'}</Text>
+          className="items-center rounded-lg border border-[#059669] py-3">
+          <Text className="font-semibold text-[#059669]">{displayName ? 'Zmień nazwę' : 'Ustaw nazwę'}</Text>
         </Pressable>
       </View>
 
@@ -197,7 +197,7 @@ export default function SettingsScreen() {
             <Pressable
               onPress={handleCreateHousehold}
               disabled={isBusy}
-              className="items-center rounded-lg bg-[#973112] py-3">
+              className="items-center rounded-lg bg-[#059669] py-3">
               <Text className="font-semibold text-white">Utwórz gospodarstwo</Text>
             </Pressable>
           </>
@@ -225,15 +225,15 @@ export default function SettingsScreen() {
             <Pressable
               onPress={handleSyncNow}
               disabled={isBusy}
-              className="items-center rounded-lg border border-[#973112] py-3">
-              <Text className="font-semibold text-[#973112]">Synchronizuj teraz</Text>
+              className="items-center rounded-lg border border-[#059669] py-3">
+              <Text className="font-semibold text-[#059669]">Synchronizuj teraz</Text>
             </Pressable>
             {canInvite && (
               <>
                 <Pressable
                   onPress={handleInvite}
                   disabled={isBusy}
-                  className="items-center rounded-lg bg-[#973112] py-3">
+                  className="items-center rounded-lg bg-[#059669] py-3">
                   <Text className="font-semibold text-white">Wyślij zaproszenie</Text>
                 </Pressable>
                 <Text className="text-xs text-stone-500">Link jest ważny 24 godziny.</Text>
@@ -248,7 +248,7 @@ export default function SettingsScreen() {
           </>
         )}
 
-        {isBusy && <ActivityIndicator color="#973112" />}
+        {isBusy && <ActivityIndicator color="#059669" />}
       </View>
 
       <Pressable

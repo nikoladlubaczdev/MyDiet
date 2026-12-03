@@ -1,16 +1,25 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
-import type { ShoppingList, ShoppingListItem } from '../types/shoppingList';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import type { ShoppingList, ShoppingListItem } from "../types/shoppingList";
 
 interface ShoppingListStore {
   lists: ShoppingList[];
   addList: (name: string, dates: string[], items: ShoppingListItem[]) => string;
-  updateList: (listId: string, name: string, dates: string[], items: ShoppingListItem[]) => void;
+  updateList: (
+    listId: string,
+    name: string,
+    dates: string[],
+    items: ShoppingListItem[],
+  ) => void;
   removeList: (listId: string) => void;
   replaceLists: (lists: ShoppingList[]) => void;
   toggleItem: (listId: string, itemId: string) => void;
-  updateItem: (listId: string, itemId: string, changes: Pick<ShoppingListItem, 'product' | 'weight'>) => void;
+  updateItem: (
+    listId: string,
+    itemId: string,
+    changes: Pick<ShoppingListItem, "product" | "weight" | "categoryId">,
+  ) => void;
   clearLocal: () => void;
 }
 
@@ -39,7 +48,9 @@ export const useShoppingListStore = create<ShoppingListStore>()(
             }
 
             const checkedItemIds = new Set(
-              list.items.filter((item) => item.isChecked).map((item) => item.id)
+              list.items
+                .filter((item) => item.isChecked)
+                .map((item) => item.id),
             );
 
             return {
@@ -75,7 +86,9 @@ export const useShoppingListStore = create<ShoppingListStore>()(
             return {
               ...list,
               items: list.items.map((item) =>
-                item.id === itemId ? { ...item, isChecked: !item.isChecked } : item
+                item.id === itemId
+                  ? { ...item, isChecked: !item.isChecked }
+                  : item,
               ),
             };
           }),
@@ -91,7 +104,7 @@ export const useShoppingListStore = create<ShoppingListStore>()(
             return {
               ...list,
               items: list.items.map((item) =>
-                item.id === itemId ? { ...item, ...changes } : item
+                item.id === itemId ? { ...item, ...changes } : item,
               ),
             };
           }),
@@ -99,8 +112,8 @@ export const useShoppingListStore = create<ShoppingListStore>()(
       },
     }),
     {
-      name: 'shopping-lists-storage',
+      name: "shopping-lists-storage",
       storage: createJSONStorage(() => AsyncStorage),
-    }
-  )
+    },
+  ),
 );

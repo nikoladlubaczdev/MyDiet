@@ -1,15 +1,15 @@
-import FontAwesome from '@expo/vector-icons/FontAwesome';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
 import { useHouseholdStore } from '../stores/useHouseholdStore';
 import type { SyncState } from '../types/syncStatus';
 
-type IconName = ComponentProps<typeof FontAwesome>['name'];
+type IconName = ComponentProps<typeof Ionicons>['name'];
 
 const STATUS_VIEW: Record<SyncState, { icon: IconName; color: string; label: string }> = {
-  synced: { icon: 'check-circle', color: '#15803d', label: 'Zsynchronizowano' },
-  pending: { icon: 'cloud-upload', color: '#b45309', label: 'Wysyłanie zmian' },
-  offline: { icon: 'exclamation-triangle', color: '#b45309', label: 'Offline - zmiany wyślą się później' },
+  synced: { icon: 'cloud-done-outline', color: '#059669', label: 'Zsynchronizowano' },
+  pending: { icon: 'cloud-upload-outline', color: '#b45309', label: 'Wysyłanie zmian' },
+  offline: { icon: 'cloud-offline-outline', color: '#b45309', label: 'Offline - zmiany wyślą się później' },
 };
 
 // Offline wins over pending, so the more important problem is shown first.
@@ -34,12 +34,12 @@ export function SyncStatusIndicator() {
   }
 
   const status = syncError
-    ? { icon: 'exclamation-circle' as IconName, color: '#b91c1c', label: `Błąd synchronizacji: ${syncError}` }
+    ? { icon: 'alert-circle-outline' as IconName, color: '#b91c1c', label: `Błąd synchronizacji: ${syncError}` }
     : STATUS_VIEW[combine(planSyncState, shoppingSyncState)];
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={status.label} className="ml-4">
-      <FontAwesome name={status.icon} color={status.color} size={20} />
+      <Ionicons name={status.icon} color={status.color} size={22} />
     </View>
   );
 }
