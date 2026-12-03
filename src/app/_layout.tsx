@@ -10,6 +10,7 @@ import { useAuthStore } from '../features/auth/stores/useAuthStore';
 import { useHouseholdSync } from '../features/household/hooks/useHouseholdSync';
 import { useShoppingListSync } from '../features/household/hooks/useShoppingListSync';
 import { usePlanSync } from '../features/household/hooks/usePlanSync';
+import { RemoteChangeBanner } from '../features/household/components/RemoteChangeBanner';
 
 export default function RootLayout() {
     const status = useAuthStore((state) => state.status);
@@ -53,6 +54,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="settings" options={{ title: 'Ustawienia' }} />
             </Stack>
+            <RemoteChangeBanner />
             <StatusBar style="auto" />
         </>
     );
