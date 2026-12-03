@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { usePlanStore } from '@/features/plan/stores/usePlanStore';
+import { useOwnPlanSide } from '@/features/plan/hooks/useOwnPlanSide';
 import { createShoppingListItems } from '../services/createShoppingList';
 import { useShoppingListStore } from '../stores/useShoppingListStore';
 import type { ShoppingListItem } from '../types/shoppingList';
@@ -77,6 +78,8 @@ export function ShoppingListScreen() {
   const toggleItem = useShoppingListStore((state) => state.toggleItem);
   const updateItem = useShoppingListStore((state) => state.updateItem);
   const { recipes } = useRecipes();
+  const { personFor, sides } = useOwnPlanSide();
+  const personBySide = Object.fromEntries(sides.map((side) => [side, personFor(side)]));
   const calendarDays = useMemo(() => getCalendarDays(visibleMonth), [visibleMonth]);
   const selectedList = lists.find((list) => list.id === selectedListId);
   const listToDelete = lists.find((list) => list.id === listToDeleteId);
@@ -96,7 +99,7 @@ export function ShoppingListScreen() {
     }
 
     const sortedDates = [...selectedDates].sort();
-    const items = createShoppingListItems(plan, sortedDates, recipes);
+    const items = createShoppingListItems(plan, sortedDates, recipes, personBySide);
 
     if (editingListId) {
       updateList(editingListId, createListName(sortedDates), sortedDates, items);

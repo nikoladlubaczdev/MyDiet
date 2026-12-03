@@ -4,7 +4,7 @@ import { MealCard } from './MealCard';
 import { usePlanStore } from '../stores/usePlanStore';
 import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
 import { useRecipes } from '../../recipes/hooks/useRecipes';
-import { getRecipeVariant, type Recipe } from '@/shared/types/recipe';
+import { getRecipeVariant, type PersonId, type Recipe } from '@/shared/types/recipe';
 import { normalizeProductName } from '@/shared/utils/normalizeProductName';
 
 const MEAL_TYPES = ['Śniadanie', 'II Śniadanie', 'Obiad', 'Podwieczorek', 'Kolacja'];
@@ -22,6 +22,8 @@ interface RecipeComparison {
 function compareRecipes(
   yourRecipe: Recipe | undefined,
   partnerRecipe: Recipe | undefined,
+  yourPersonId: PersonId,
+  partnerPersonId: PersonId,
   yourServings: number,
   partnerServings: number
 ): RecipeComparison {
@@ -30,18 +32,20 @@ function compareRecipes(
     partnerDifferences: {},
   };
 
-  if (!yourRecipe || !partnerRecipe) {
+  const yourVariant = yourRecipe && getRecipeVariant(yourRecipe, yourPersonId);
+  const partnerVariant = partnerRecipe && getRecipeVariant(partnerRecipe, partnerPersonId);
+  if (!yourVariant || !partnerVariant) {
     return emptyComparison;
   }
 
   const yourIngredients = new Map(
-    getRecipeVariant(yourRecipe, 'you').ingredients.map((ingredient) => [
+    yourVariant.ingredients.map((ingredient) => [
       normalizeProductName(ingredient.product),
       ingredient,
     ])
   );
   const partnerIngredients = new Map(
-    getRecipeVariant(partnerRecipe, 'partner').ingredients.map((ingredient) => [
+    partnerVariant.ingredients.map((ingredient) => [
       normalizeProductName(ingredient.product),
       ingredient,
     ])
@@ -90,9 +94,11 @@ function compareRecipes(
 export function SplitView({ selectedDate, onAddRecipe }: SplitViewProps) {
   const dayPlan = usePlanStore((state) => state.plan[selectedDate]);
   const { recipes } = useRecipes();
-  const { sides, nameFor } = useOwnPlanSide();
-  const yourTotals = calculateTotals(dayPlan?.you, 'you', recipes);
-  const partnerTotals = calculateTotals(dayPlan?.partner, 'partner', recipes);
+  const { sides, nameFor, personFor } = useOwnPlanSide();
+  const yourPersonId = personFor('you');
+  const partnerPersonId = personFor('partner');
+  const yourTotals = calculateTotals(dayPlan?.you, yourPersonId, recipes);
+  const partnerTotals = calculateTotals(dayPlan?.partner, partnerPersonId, recipes);
   const totalsBySide = { you: yourTotals, partner: partnerTotals };
 
   return (
@@ -119,6 +125,8 @@ export function SplitView({ selectedDate, onAddRecipe }: SplitViewProps) {
         const comparison = compareRecipes(
           yourRecipe,
           partnerRecipe,
+          yourPersonId,
+          partnerPersonId,
           yourMeal?.servings ?? 1,
           partnerMeal?.servings ?? 1
         );

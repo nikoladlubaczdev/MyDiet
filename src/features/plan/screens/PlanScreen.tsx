@@ -6,6 +6,9 @@ import { DaySummary } from '../components/DaySummary';
 import { SplitView } from '../components/SplitView';
 import { DaysCarousel } from '@/shared/components/DaysCarousel';
 import { usePlanStore } from '../stores/usePlanStore';
+import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
+import { useRecipes } from '@/features/recipes/hooks/useRecipes';
+import { getRecipeVariant, type PersonId } from '@/shared/types/recipe';
 
 type PersonKey = 'you' | 'partner';
 type PlanMode = 'edit' | 'summary';
@@ -68,15 +71,22 @@ export function PlanScreen() {
     setIsAddRecipeVisible(true);
   };
 
+  const { recipes } = useRecipes();
+  const { personFor } = useOwnPlanSide();
+  const otherSide: PersonKey = selectedPerson === 'you' ? 'partner' : 'you';
+  const recipeHasVariant = (recipeId: string, personId: PersonId) => {
+    const recipe = recipes.find((r) => r.id === recipeId);
+    return Boolean(recipe && getRecipeVariant(recipe, personId));
+  };
+
   const handleAddRecipe = (recipeId: string, servings: number, forBoth: boolean) => {
     if (!selectedMealSlot) {
       return;
     }
 
     addMeal(selectedDate, selectedPerson, selectedMealSlot, recipeId, servings);
-    if (forBoth) {
-      const otherPerson = selectedPerson === 'you' ? 'partner' : 'you';
-      addMeal(selectedDate, otherPerson, selectedMealSlot, recipeId, servings);
+    if (forBoth && recipeHasVariant(recipeId, personFor(otherSide))) {
+      addMeal(selectedDate, otherSide, selectedMealSlot, recipeId, servings);
     }
     setIsAddRecipeVisible(false);
     setSelectedMealSlot('');
@@ -148,7 +158,8 @@ export function PlanScreen() {
         onClose={handleCloseAddRecipe}
         onAdd={handleAddRecipe}
         mealSlot={selectedMealSlot}
-        person={selectedPerson}
+        personId={personFor(selectedPerson)}
+        otherPersonId={personFor(otherSide)}
       />
     </View>
   );

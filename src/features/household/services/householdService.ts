@@ -1,3 +1,4 @@
+import type { PersonId } from '../../../shared/types/recipe';
 import {
   arrayRemove,
   arrayUnion,
@@ -17,8 +18,10 @@ export interface HouseholdSnapshot {
   memberIds: string[];
   name: string | null;
   memberNames: Record<string, string | null>;
+  memberPersons: Record<string, PersonId>;
 }
 
+const ALL_PERSON_IDS: PersonId[] = ['nikola', 'bartek'];
 const INVITE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_HOUSEHOLD_MEMBERS = 2;
 export const INVITE_URL_PREFIX = 'mojadietka://join?invite=';
@@ -60,11 +63,17 @@ export function subscribeToHousehold(householdId: string, listener: (household: 
       memberIds: (snapshot.data()?.memberIds as string[] | undefined) ?? [],
       name: (snapshot.data()?.name as string | undefined) ?? null,
       memberNames: (snapshot.data()?.memberNames as Record<string, string | null> | undefined) ?? {},
+      memberPersons: (snapshot.data()?.memberPersons as Record<string, PersonId> | undefined) ?? {},
     });
   });
 }
 
-export async function createHousehold(uid: string, name: string, displayName: string | null): Promise<void> {
+export async function createHousehold(
+  uid: string,
+  name: string,
+  displayName: string | null,
+  personId: PersonId,
+): Promise<void> {
   const db = getFirestore();
   const householdRef = doc(collection(db, 'households'));
   const batch = writeBatch(db);
@@ -73,6 +82,7 @@ export async function createHousehold(uid: string, name: string, displayName: st
     name,
     memberIds: [uid],
     memberNames: { [uid]: displayName },
+    memberPersons: { [uid]: personId },
     createdAt: serverTimestamp(),
   });
   batch.set(doc(db, 'users', uid), { householdId: householdRef.id }, { merge: true });
@@ -86,6 +96,7 @@ export async function leaveHousehold(uid: string, householdId: string): Promise<
   batch.update(doc(db, 'households', householdId), {
     memberIds: arrayRemove(uid),
     [`memberNames.${uid}`]: deleteField(),
+    [`memberPersons.${uid}`]: deleteField(),
   });
   batch.update(doc(db, 'users', uid), { householdId: null });
   await batch.commit();
@@ -144,12 +155,24 @@ export async function joinHousehold(inviteId: string, uid: string): Promise<void
     const householdRef = doc(db, 'households', householdId);
     const householdSnapshot = await transaction.get(householdRef);
     const memberIds = (householdSnapshot.data()?.memberIds as string[] | undefined) ?? [];
+    const memberPersons = (householdSnapshot.data()?.memberPersons as Record<string, PersonId> | undefined) ?? {};
 
     if (memberIds.length >= MAX_HOUSEHOLD_MEMBERS) {
       throw new HouseholdError('To gospodarstwo ma już dwóch członków.');
     }
 
-    transaction.update(householdRef, { memberIds: arrayUnion(uid), [`memberNames.${uid}`]: displayName });
+    // Dołączający dostaje drugą osobę, której nie wybrał twórca.
+    const takenPersons = Object.values(memberPersons);
+    const personId = ALL_PERSON_IDS.find((id) => !takenPersons.includes(id));
+    if (!personId) {
+      throw new HouseholdError('Nie udało się przypisać osoby w gospodarstwie.');
+    }
+
+    transaction.update(householdRef, {
+      memberIds: arrayUnion(uid),
+      [`memberNames.${uid}`]: displayName,
+      [`memberPersons.${uid}`]: personId,
+    });
     transaction.set(userRef, { householdId }, { merge: true });
   });
 }
