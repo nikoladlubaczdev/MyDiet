@@ -23,6 +23,10 @@ service cloud.firestore {
       );
     }
 
+    match /households/{householdId}/sync/{document} {
+      allow read, write: if signedIn() && request.auth.uid in get(/databases/$(database)/documents/households/$(householdId)).data.memberIds;
+    }
+
     match /invites/{inviteId} {
       allow read: if signedIn();
       allow create: if signedIn() &&

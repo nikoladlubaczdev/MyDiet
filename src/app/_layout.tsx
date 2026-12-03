@@ -8,6 +8,8 @@ import LoginScreen from '../features/auth/screens/LoginScreen';
 import { subscribeToAuthChanges } from '../features/auth/services/authService';
 import { useAuthStore } from '../features/auth/stores/useAuthStore';
 import { useHouseholdSync } from '../features/household/hooks/useHouseholdSync';
+import { useShoppingListSync } from '../features/household/hooks/useShoppingListSync';
+import { usePlanSync } from '../features/household/hooks/usePlanSync';
 
 export default function RootLayout() {
     const status = useAuthStore((state) => state.status);
@@ -15,6 +17,8 @@ export default function RootLayout() {
 
     useEffect(() => subscribeToAuthChanges(setUser), [setUser]);
     useHouseholdSync();
+    useShoppingListSync();
+    usePlanSync();
 
     if (status === 'loading') {
         return (

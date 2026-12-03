@@ -8,6 +8,11 @@ import {
   getHouseholdErrorMessage,
 } from '../features/household/services/householdService';
 import { useHouseholdStore } from '../features/household/stores/useHouseholdStore';
+import { saveRemotePlan } from '../features/household/services/planSyncService';
+import { saveRemoteShoppingLists } from '../features/household/services/shoppingListSyncService';
+import { describeError } from '../features/household/utils/describeError';
+import { useShoppingListStore } from '../features/shopping-list/stores/useShoppingListStore';
+import { usePlanStore } from '../features/plan/stores/usePlanStore';
 
 const MAX_HOUSEHOLD_MEMBERS = 2;
 
@@ -15,7 +20,10 @@ export default function SettingsScreen() {
   const uid = useAuthStore((state) => state.user?.uid ?? null);
   const householdId = useHouseholdStore((state) => state.householdId);
   const memberIds = useHouseholdStore((state) => state.memberIds);
+  const syncError = useHouseholdStore((state) => state.syncError);
+  const setSyncError = useHouseholdStore((state) => state.setSyncError);
   const [isBusy, setIsBusy] = useState(false);
+  const [lastManualSync, setLastManualSync] = useState<string | null>(null);
 
   const runAction = async (action: () => Promise<void>) => {
     setIsBusy(true);
@@ -26,6 +34,22 @@ export default function SettingsScreen() {
     } finally {
       setIsBusy(false);
     }
+  };
+
+  const handleSyncNow = () => {
+    if (!householdId) return;
+    runAction(async () => {
+      try {
+        await Promise.all([
+          saveRemoteShoppingLists(householdId, useShoppingListStore.getState().lists),
+          saveRemotePlan(householdId, usePlanStore.getState().plan),
+        ]);
+        setSyncError(null);
+        setLastManualSync(new Date().toLocaleTimeString('pl-PL'));
+      } catch (error) {
+        setSyncError(describeError(error));
+      }
+    });
   };
 
   const handleCreateHousehold = () => {
@@ -67,6 +91,22 @@ export default function SettingsScreen() {
             <Text className="text-stone-600">
               Członkowie: {memberIds.length} z {MAX_HOUSEHOLD_MEMBERS}
             </Text>
+            <View className="gap-1 rounded-lg bg-amber-50 p-3">
+              <Text className="text-xs text-stone-500">ID gospodarstwa</Text>
+              <Text selectable className="text-sm text-stone-800">{householdId}</Text>
+              <Text className="mt-2 text-sm text-stone-700">
+                {syncError ? `Błąd synchronizacji: ${syncError}` : 'Synchronizacja aktywna'}
+              </Text>
+              {lastManualSync && (
+                <Text className="text-xs text-stone-500">Ostatnia ręczna synchronizacja: {lastManualSync}</Text>
+              )}
+            </View>
+            <Pressable
+              onPress={handleSyncNow}
+              disabled={isBusy}
+              className="items-center rounded-lg border border-[#973112] py-3">
+              <Text className="font-semibold text-[#973112]">Synchronizuj teraz</Text>
+            </Pressable>
             {canInvite && (
               <Pressable
                 onPress={handleInvite}
