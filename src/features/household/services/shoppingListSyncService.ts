@@ -1,7 +1,8 @@
 import { doc, getFirestore, onSnapshot, setDoc } from '@react-native-firebase/firestore';
 import type { ShoppingList } from '../../shopping-list/types/shoppingList';
+import type { RemoteSnapshotMeta } from '../types/syncStatus';
 
-interface ShoppingListsSnapshot {
+interface ShoppingListsSnapshot extends RemoteSnapshotMeta {
   exists: boolean;
   lists: ShoppingList[];
 }
@@ -17,10 +18,13 @@ export function subscribeToRemoteShoppingLists(
 ): () => void {
   return onSnapshot(
     shoppingListsRef(householdId),
+    { includeMetadataChanges: true },
     (snapshot) => {
       listener({
         exists: snapshot.exists(),
         lists: (snapshot.data()?.lists as ShoppingList[] | undefined) ?? [],
+        fromCache: snapshot.metadata.fromCache,
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
       });
     },
     onError

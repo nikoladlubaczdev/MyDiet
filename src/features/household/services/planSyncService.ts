@@ -1,7 +1,8 @@
 import { doc, getFirestore, onSnapshot, setDoc } from '@react-native-firebase/firestore';
 import type { DayPlan } from '../../plan/stores/usePlanStore';
+import type { RemoteSnapshotMeta } from '../types/syncStatus';
 
-interface PlanSnapshot {
+interface PlanSnapshot extends RemoteSnapshotMeta {
   exists: boolean;
   plan: Record<string, DayPlan>;
 }
@@ -17,10 +18,13 @@ export function subscribeToRemotePlan(
 ): () => void {
   return onSnapshot(
     planRef(householdId),
+    { includeMetadataChanges: true },
     (snapshot) => {
       listener({
         exists: snapshot.exists(),
         plan: (snapshot.data()?.plan as Record<string, DayPlan> | undefined) ?? {},
+        fromCache: snapshot.metadata.fromCache,
+        hasPendingWrites: snapshot.metadata.hasPendingWrites,
       });
     },
     onError

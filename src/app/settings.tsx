@@ -34,6 +34,14 @@ export default function SettingsScreen() {
   const memberPersons = useHouseholdStore((state) => state.memberPersons);
   const displayName = useHouseholdStore((state) => state.displayName);
   const syncError = useHouseholdStore((state) => state.syncError);
+  const planSyncState = useHouseholdStore((state) => state.planSyncState);
+  const shoppingSyncState = useHouseholdStore((state) => state.shoppingSyncState);
+  const syncStatusLabel =
+    planSyncState === 'offline' || shoppingSyncState === 'offline'
+      ? 'Offline - zmiany wyślą się później'
+      : planSyncState === 'pending' || shoppingSyncState === 'pending'
+        ? 'Wysyłanie zmian...'
+        : 'Zsynchronizowano';
   const setSyncError = useHouseholdStore((state) => state.setSyncError);
   const [isBusy, setIsBusy] = useState(false);
   const [lastManualSync, setLastManualSync] = useState<string | null>(null);
@@ -205,7 +213,9 @@ export default function SettingsScreen() {
               <Text className="mt-2 text-xs text-stone-500">ID gospodarstwa</Text>
               <Text selectable className="text-sm text-stone-800">{householdId}</Text>
               <Text className="mt-2 text-sm text-stone-700">
-                {syncError ? `Błąd synchronizacji: ${syncError}` : 'Synchronizacja aktywna'}
+                {syncError
+                  ? `Błąd synchronizacji: ${syncError}`
+                  : syncStatusLabel}
               </Text>
               {lastManualSync && (
                 <Text className="text-xs text-stone-500">Ostatnia ręczna synchronizacja: {lastManualSync}</Text>
