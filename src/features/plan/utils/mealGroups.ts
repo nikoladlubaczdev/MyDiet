@@ -13,12 +13,21 @@ export interface IngredientRow {
   amounts: Partial<Record<PlanSide, number>>;
 }
 
+// Makra jednej porcji przepisu pomnożone przez liczbę porcji. Te same pola co kafelki podsumowania.
+export interface MacroTotals {
+  kcal: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+}
+
 export interface MealGroup {
   recipeId: string;
   recipeName: string;
   // Kto je ten przepis w tym slocie. Dwie osoby oznaczają posiłek wspólny.
   eatenBy: PlanSide[];
   rows: IngredientRow[];
+  macros: Partial<Record<PlanSide, MacroTotals>>;
 }
 
 export interface MealSlotGroup {
@@ -30,6 +39,7 @@ interface PendingGroup {
   recipeName: string;
   eatenBy: PlanSide[];
   rowsByKey: Map<string, IngredientRow>;
+  macros: Partial<Record<PlanSide, MacroTotals>>;
 }
 
 const byProduct = (a: IngredientRow, b: IngredientRow) => a.product.localeCompare(b.product, 'pl');
@@ -63,8 +73,15 @@ export function buildMealSlotGroups(
         recipeName: recipe.name,
         eatenBy: [],
         rowsByKey: new Map<string, IngredientRow>(),
+        macros: {},
       };
       group.eatenBy.push(side);
+      group.macros[side] = {
+        kcal: variant.macros.K * meal.servings,
+        protein: variant.macros.B * meal.servings,
+        fat: variant.macros.T * meal.servings,
+        carbs: (variant.macros.WP + variant.macros.WW) * meal.servings,
+      };
 
       variant.ingredients.forEach((ingredient) => {
         const key = `${normalizeProductName(ingredient.product)}-${ingredient.unit}`;
@@ -85,6 +102,7 @@ export function buildMealSlotGroups(
       recipeName: group.recipeName,
       eatenBy: group.eatenBy,
       rows: [...group.rowsByKey.values()].sort(byProduct),
+      macros: group.macros,
     }));
 
     return { slot, groups };

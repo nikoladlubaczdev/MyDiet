@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 import type { PlanSide } from '../hooks/useOwnPlanSide';
-import type { IngredientRow, MealGroup, MealSlotGroup } from '../utils/mealGroups';
+import type { IngredientRow, MacroTotals, MealGroup, MealSlotGroup } from '../utils/mealGroups';
 
 interface DayIngredientsTableProps {
   slots: MealSlotGroup[];
@@ -11,11 +11,30 @@ interface DayIngredientsTableProps {
 const formatAmount = (amount: number | undefined, unit: string) =>
   amount === undefined ? '—' : `${Math.round(amount)} ${unit}`;
 
-/** Only a shared meal is compared: both people must have the product in the same rounded amount. */
-const isDifferent = (row: IngredientRow, eaters: PlanSide[]) => {
-  const values = eaters.map((side) => (row.amounts[side] === undefined ? null : Math.round(row.amounts[side]!)));
-  return values.some((value) => value === null) || new Set(values).size > 1;
+/** Only a shared meal is compared: both people must have the value and the rounded values must match. */
+const isDifferent = (values: (number | undefined)[]) => {
+  const rounded = values.map((value) => (value === undefined ? null : Math.round(value)));
+  return rounded.some((value) => value === null) || new Set(rounded).size > 1;
 };
+
+const MACRO_ROWS: { label: string; unit: string; read: (macros: MacroTotals) => number }[] = [
+  { label: 'Kalorie', unit: 'kcal', read: (macros) => macros.kcal },
+  { label: 'Białko', unit: 'g', read: (macros) => macros.protein },
+  { label: 'Tłuszcze', unit: 'g', read: (macros) => macros.fat },
+  { label: 'Węglowodany', unit: 'g', read: (macros) => macros.carbs },
+];
+
+function CellValue({ value, highlight }: { value: string; highlight: boolean }) {
+  return (
+    <Text
+      className={`rounded px-1 text-center text-xs ${
+        highlight ? 'bg-amber-200 font-bold text-amber-900' : 'text-slate-700'
+      }`}
+    >
+      {value}
+    </Text>
+  );
+}
 
 function RecipeTable({
   group,
@@ -45,29 +64,49 @@ function RecipeTable({
         ))}
       </View>
 
-      {group.rows.map((row) => {
-        const different = isShared && isDifferent(row, columns);
+      {group.rows.map((row: IngredientRow) => {
+        const different = isShared && isDifferent(columns.map((side) => row.amounts[side]));
         return (
           <View key={row.key} className="flex-row items-center px-3 py-2">
             <Text className="flex-1 pr-2 text-sm text-slate-900">{row.product}</Text>
             {columns.map((side) => {
               const amount = row.amounts[side];
-              const highlight = different && amount !== undefined;
               return (
                 <View key={side} className="w-16 items-center">
-                  <Text
-                    className={`rounded px-1 text-center text-xs ${
-                      highlight ? 'bg-amber-200 font-bold text-amber-900' : 'text-slate-700'
-                    }`}
-                  >
-                    {formatAmount(amount, row.unit)}
-                  </Text>
+                  <CellValue
+                    value={formatAmount(amount, row.unit)}
+                    highlight={different && amount !== undefined}
+                  />
                 </View>
               );
             })}
           </View>
         );
       })}
+
+      <View className="border-t border-amber-100 px-3 py-2">
+        <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
+        {MACRO_ROWS.map(({ label, unit, read }) => {
+          const values = columns.map((side) => {
+            const macros = group.macros[side];
+            return macros ? read(macros) : undefined;
+          });
+          const different = isShared && isDifferent(values);
+          return (
+            <View key={label} className="flex-row items-center py-1">
+              <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
+              {values.map((value, index) => (
+                <View key={columns[index]} className="w-16 items-center">
+                  <CellValue
+                    value={formatAmount(value, unit)}
+                    highlight={different && value !== undefined}
+                  />
+                </View>
+              ))}
+            </View>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -79,7 +118,7 @@ export function DayIngredientsTable({ slots, sides, nameFor }: DayIngredientsTab
 
   return (
     <View className="mx-2 mt-4 rounded-lg border border-amber-200 bg-white p-3">
-      <Text className="text-base font-bold text-amber-900">Składniki na dzień</Text>
+      <Text className="text-base font-bold text-amber-900">Składniki i makra na dzień</Text>
       <Text className="mt-1 text-xs text-slate-500">
         Posiłki wspólne są scalone. Pogrubione wartości różnią się między osobami.
       </Text>
