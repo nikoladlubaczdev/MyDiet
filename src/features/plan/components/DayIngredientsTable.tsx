@@ -52,9 +52,9 @@ function RecipeTable({
 
   return (
     <View className="mt-3 rounded-lg border border-amber-100 bg-amber-50/50">
-      <View className="flex-row items-center justify-between border-b border-amber-100 px-3 py-2">
-        <Text className="flex-1 pr-2 text-sm font-bold text-amber-900">{group.recipeName}</Text>
-        {isShared && <Text className="text-xs font-semibold text-emerald-700">wspólny</Text>}
+      <View className="items-center border-b border-amber-100 px-3 py-3">
+        <Text className="text-center text-base font-bold text-amber-900">{group.recipeName}</Text>
+        {isShared && <Text className="mt-1 text-center text-xs font-semibold text-emerald-700">wspólny</Text>}
       </View>
 
       <View className="flex-row items-center border-b border-amber-100 px-3 py-1">
