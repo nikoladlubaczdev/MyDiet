@@ -148,11 +148,6 @@ export function DayIngredientsTable({ slots, sides, nameFor }: DayIngredientsTab
 
   return (
     <View className="mx-2 mt-4 rounded-lg border border-amber-200 bg-white p-3">
-      <Text className="text-base font-bold text-amber-900">Składniki i makra na dzień</Text>
-      <Text className="mt-1 text-xs text-slate-500">
-        Posiłki wspólne są scalone. Pogrubione wartości różnią się między osobami.
-      </Text>
-
       {slots.map(({ slot, groups }) => (
         <View key={slot} className="mt-4">
           <Text className="text-sm font-semibold uppercase text-amber-700">{slot}</Text>
