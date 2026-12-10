@@ -62,6 +62,14 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
     .filter((person) => recipe.variants[person.id])
     .map((person) => ({ personId: person.id, label: person.name, variant: recipe.variants[person.id]! }));
   const hasMultiple = personVariants.length > 1;
+  const sourceByPerson = personVariants.map(({ label, variant }) => ({
+    label,
+    text: variant.sources?.join(', ') ?? '',
+  }));
+  const distinctSources = new Set(sourceByPerson.map(({ text }) => text));
+  const sourceLine = distinctSources.size <= 1
+    ? sourceByPerson[0]?.text ?? ''
+    : sourceByPerson.map(({ label, text }) => `${label}: ${text}`).join(' · ');
 
   return (
     <Host>
@@ -69,7 +77,10 @@ export function RecipeDetailsBottomSheet({ recipe, isVisible, onClose }: RecipeD
         <Group modifiers={[presentationDetents(detents), presentationDragIndicator('visible')]}>
           <ScrollView className="flex-1 bg-amber-50 ">
             <View className="mt-2 ml-6 bg-gradient-to-b from-amber-100 to-amber-50 py-6 ">
-              <Text className="mb-3 mt-6 text-center text-3xl font-bold text-amber-900">{recipe.name}</Text>
+              <Text className="mb-3 mt-6 text-center text-3xl font-bold text-amber-900">
+                {recipe.name}
+                {sourceLine ? <Text className="text-2xl font-normal text-amber-600"> ({sourceLine})</Text> : null}
+              </Text>
               <View className="mb-3 flex-row flex-wrap gap-2">
                 {recipe.categories.map((cat) => (
                   <View key={cat} className="rounded-full bg-amber-200 px-3 py-1">

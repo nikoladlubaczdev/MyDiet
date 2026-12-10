@@ -28,6 +28,8 @@ export interface Person {
 export interface RecipeVariant {
   ingredients: Ingredient[];
   macros: Macros;
+  // Skąd pochodzi posiłek: dzień tygodnia + lista, np. ["Wt V"] (dzień 2, lista V).
+  sources?: string[];
 }
 
 export interface Recipe {

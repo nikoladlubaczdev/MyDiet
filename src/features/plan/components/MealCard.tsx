@@ -102,9 +102,8 @@ export function MealCard({
       {/* Collapsed View */}
       {!isExpanded && (
         <View>
-          <View className="flex-row items-center gap-1">
+          <View className="flex-row items-start">
             <Text className="flex-1 text-sm font-bold text-amber-900">{recipe.name}</Text>
-            {isSharedRecipe && <Ionicons name="people" size={16} color="#059669" />}
           </View>
           <Text className="mt-1 text-xs text-slate-600">Składniki:</Text>
           {variant.ingredients.slice(0, 2).map((ing, idx) => (
@@ -125,9 +124,8 @@ export function MealCard({
       {/* Expanded View */}
       {isExpanded && (
         <View>
-          <View className="flex-row items-center gap-1">
+          <View className="flex-row items-start">
             <Text className="flex-1 text-sm font-bold text-amber-900">{recipe.name}</Text>
-            {isSharedRecipe && <Ionicons name="people" size={16} color="#059669" />}
           </View>
           <Text className="mt-3 text-xs font-semibold text-slate-800">
             Składniki ({meal.servings} porcje):
@@ -187,8 +185,16 @@ export function MealCard({
         </View>
       )}
 
-      {!readonly && canCopyToOther && (
-        <View className="mt-2 flex-row justify-end">
+      {(variant.sources?.length || (!readonly && canCopyToOther)) && (
+        <View className="mt-2 flex-row items-center justify-between">
+          {variant.sources?.length ? (
+            <View className="rounded-full bg-amber-100 px-3 py-1">
+              <Text className="text-xs font-semibold text-amber-700">{variant.sources.join(', ')}</Text>
+            </View>
+          ) : (
+            <View />
+          )}
+          {!readonly && canCopyToOther && (
           <Pressable
             onPress={() => {
               addMeal(date, otherPerson, mealSlot, meal.recipeId, meal.servings);
@@ -200,6 +206,7 @@ export function MealCard({
           >
             <Ionicons name="swap-horizontal" size={16} color="#78350f" />
           </Pressable>
+          )}
         </View>
       )}
     </Pressable>
