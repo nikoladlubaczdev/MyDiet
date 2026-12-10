@@ -29,7 +29,7 @@ function CellValue({ value, highlight }: { value: string; highlight: boolean }) 
   return (
     <Text
       className={`rounded px-1 text-center text-xs ${
-        highlight ? 'bg-amber-200 font-bold text-amber-900' : 'text-slate-700'
+        highlight ? 'bg-amber-200 font-bold text-amber-900' : 'text-slate-800'
       }`}
     >
       {value}
@@ -76,7 +76,7 @@ function RecipeTable({
         const different = isShared && isDifferent(columns.map((side) => row.amounts[side]));
         return (
           <View key={row.key} className="flex-row items-center px-3 py-1.5">
-            <Text className="flex-1 pr-2 text-sm text-slate-900">{row.product}</Text>
+            <Text className="flex-1 pr-2 text-sm text-slate-800">{row.product}</Text>
             {columns.map((side) => {
               const amount = row.amounts[side];
               return (
@@ -102,7 +102,7 @@ function RecipeTable({
               </Text>
             ))}
             {group.tips.map((tip, index) => (
-              <Text key={`tip-${index}`} className="mt-2 text-xs italic text-slate-600">
+              <Text key={`tip-${index}`} className="mt-2 text-xs italic text-slate-800">
                 Wskazówka: {tip}
               </Text>
             ))}
@@ -112,7 +112,7 @@ function RecipeTable({
             <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
             {MACRO_ROWS.map(({ label, unit, read }) => (
               <View key={label} className="flex-row items-center py-0.5">
-                <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
+                <Text className="flex-1 pr-2 text-xs text-slate-800">{label}</Text>
                 {columns.map((side) => {
                   const macros = group.macros[side];
                   return (
