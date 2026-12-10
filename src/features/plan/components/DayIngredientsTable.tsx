@@ -52,9 +52,9 @@ function RecipeTable({
 
   return (
     <View className="mt-3 rounded-lg border border-amber-100 bg-amber-50/50">
-      <View className="items-center border-b border-amber-100 px-3 py-3">
-        <Text className="text-center text-base font-bold text-amber-900">{group.recipeName}</Text>
-        {isShared && <Text className="mt-1 text-center text-xs font-semibold text-emerald-700">wspólny</Text>}
+      <View className="flex-row items-center justify-between border-b border-amber-100 px-3 py-2">
+        <Text className="flex-1 pr-2 text-sm font-bold text-amber-900">{group.recipeName}</Text>
+        {isShared && <Text className="text-xs font-semibold text-emerald-700">wspólny</Text>}
       </View>
 
       <View className="flex-row items-center border-b border-amber-100 px-3 py-1">
@@ -150,7 +150,7 @@ export function DayIngredientsTable({ slots, sides, nameFor }: DayIngredientsTab
     <View className="mx-2 mt-4 rounded-lg border border-amber-200 bg-white p-3">
       {slots.map(({ slot, groups }) => (
         <View key={slot} className="mt-4">
-          <Text className="text-sm font-semibold uppercase text-amber-700">{slot}</Text>
+          <Text className="py-2 text-center text-sm font-bold uppercase tracking-wide text-amber-700">{slot}</Text>
           {groups.map((group) => (
             <RecipeTable key={group.recipeId} group={group} sides={sides} nameFor={nameFor} />
           ))}
