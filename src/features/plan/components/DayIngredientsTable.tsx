@@ -121,16 +121,12 @@ function RecipeTable({
             const macros = group.macros[side];
             return macros ? read(macros) : undefined;
           });
-          const different = isShared && isDifferent(values);
           return (
             <View key={label} className="flex-row items-center py-0.5">
               <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
               {values.map((value, index) => (
                 <View key={columns[index]} className="w-16 items-center">
-                  <CellValue
-                    value={formatAmount(value, unit)}
-                    highlight={different && value !== undefined}
-                  />
+                  <CellValue value={formatAmount(value, unit)} highlight={false} />
                 </View>
               ))}
             </View>
