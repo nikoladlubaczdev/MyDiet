@@ -4,7 +4,7 @@ import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { getRecipeVariant, type PersonId, type Recipe } from '@/shared/types/recipe';
 import { usePlanStore, type MealPlan } from '../stores/usePlanStore';
 import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
-import { aggregateDayIngredients } from '../utils/aggregateDayIngredients';
+import { buildMealSlotGroups } from '../utils/mealGroups';
 import { DayIngredientsTable } from './DayIngredientsTable';
 
 interface DaySummaryProps {
@@ -88,7 +88,7 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
     );
   }
 
-  const ingredientRows = aggregateDayIngredients(dayPlan, sides, personFor, recipes);
+  const slotGroups = buildMealSlotGroups(dayPlan, sides, personFor, recipes);
 
   return (
     <View>
@@ -101,7 +101,7 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
           />
         ))}
       </View>
-      <DayIngredientsTable rows={ingredientRows} sides={sides} nameFor={nameFor} />
+      <DayIngredientsTable slots={slotGroups} sides={sides} nameFor={nameFor} />
     </View>
   );
 }
