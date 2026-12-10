@@ -48,7 +48,7 @@ function RecipeTable({
 }) {
   const columns = sides.filter((side) => group.eatenBy.includes(side));
   const isShared = columns.length > 1;
-  const [isRecipeVisible, setIsRecipeVisible] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   return (
     <View className="mt-2 rounded-lg border border-amber-100 bg-amber-50/50">
@@ -86,20 +86,27 @@ function RecipeTable({
         );
       })}
 
-      <View className="border-t border-amber-100 px-3 py-1.5">
-        <Pressable
-          onPress={() => setIsRecipeVisible((visible) => !visible)}
-          accessibilityRole="button"
-          accessibilityState={{ expanded: isRecipeVisible }}
-          accessibilityLabel={`${isRecipeVisible ? 'Ukryj' : 'Pokaż'} przygotowanie: ${group.recipeName}`}
-          className="flex-row items-center justify-between py-1"
-        >
-          <Text className="text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
-          <Text className="text-xs font-semibold text-amber-700">{isRecipeVisible ? 'Ukryj' : 'Pokaż'}</Text>
-        </Pressable>
+      {isExpanded && (
+        <>
+          <View className="border-t border-amber-100 px-3 py-1.5">
+            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
+            {MACRO_ROWS.map(({ label, unit, read }) => (
+              <View key={label} className="flex-row items-center py-0.5">
+                <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
+                {columns.map((side) => {
+                  const macros = group.macros[side];
+                  return (
+                    <View key={side} className="w-16 items-center">
+                      <CellValue value={formatAmount(macros ? read(macros) : undefined, unit)} highlight={false} />
+                    </View>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
 
-        {isRecipeVisible && (
-          <View className="mt-1">
+          <View className="border-t border-amber-100 px-3 py-1.5">
+            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
             {group.instructions.map((step, index) => (
               <Text key={index} className="mt-1 text-sm text-slate-800">
                 {index + 1}. {step}
@@ -111,28 +118,18 @@ function RecipeTable({
               </Text>
             ))}
           </View>
-        )}
-      </View>
+        </>
+      )}
 
-      <View className="border-t border-amber-100 px-3 py-1.5">
-        <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
-        {MACRO_ROWS.map(({ label, unit, read }) => {
-          const values = columns.map((side) => {
-            const macros = group.macros[side];
-            return macros ? read(macros) : undefined;
-          });
-          return (
-            <View key={label} className="flex-row items-center py-0.5">
-              <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
-              {values.map((value, index) => (
-                <View key={columns[index]} className="w-16 items-center">
-                  <CellValue value={formatAmount(value, unit)} highlight={false} />
-                </View>
-              ))}
-            </View>
-          );
-        })}
-      </View>
+      <Pressable
+        onPress={() => setIsExpanded((expanded) => !expanded)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isExpanded }}
+        accessibilityLabel={`${isExpanded ? 'Zwiń' : 'Rozwiń'} przepis: ${group.recipeName}`}
+        className="items-center border-t border-amber-100 py-1.5"
+      >
+        <Text className="text-xs font-semibold text-amber-700">{isExpanded ? 'Zwiń' : 'Rozwiń'}</Text>
+      </Pressable>
     </View>
   );
 }
