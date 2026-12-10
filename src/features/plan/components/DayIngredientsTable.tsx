@@ -108,11 +108,18 @@ function RecipeTable({
             ))}
           </View>
 
-          <View className="border-t border-amber-100 px-3 py-1.5">
-            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
+          <View className="border-t border-amber-100">
+            <View className="flex-row items-center border-b border-amber-100 px-3 py-1">
+              <Text className="flex-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
+              {columns.map((side) => (
+                <Text key={side} className="w-16 text-center text-sm font-bold text-amber-900">
+                  {nameFor(side).charAt(0).toUpperCase()}
+                </Text>
+              ))}
+            </View>
             {MACRO_ROWS.map(({ label, unit, read }) => (
-              <View key={label} className="flex-row items-center py-0.5">
-                <Text className="flex-1 pr-2 text-xs text-slate-800">{label}</Text>
+              <View key={label} className="flex-row items-center px-3 py-1.5">
+                <Text className="flex-1 pr-2 text-sm text-slate-800">{label}</Text>
                 {columns.map((side) => {
                   const macros = group.macros[side];
                   return (
