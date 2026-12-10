@@ -1,4 +1,5 @@
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import type { PlanSide } from '../hooks/useOwnPlanSide';
 import type { IngredientRow, MacroTotals, MealGroup, MealSlotGroup } from '../utils/mealGroups';
 
@@ -47,6 +48,7 @@ function RecipeTable({
 }) {
   const columns = sides.filter((side) => group.eatenBy.includes(side));
   const isShared = columns.length > 1;
+  const [isRecipeVisible, setIsRecipeVisible] = useState(true);
 
   return (
     <View className="mt-3 rounded-lg border border-amber-100 bg-amber-50/50">
@@ -106,6 +108,34 @@ function RecipeTable({
             </View>
           );
         })}
+      </View>
+
+      <View className="border-t border-amber-100 px-3 py-2">
+        <Pressable
+          onPress={() => setIsRecipeVisible((visible) => !visible)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isRecipeVisible }}
+          accessibilityLabel={`${isRecipeVisible ? 'Ukryj' : 'Pokaż'} przygotowanie: ${group.recipeName}`}
+          className="flex-row items-center justify-between py-1"
+        >
+          <Text className="text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
+          <Text className="text-xs font-semibold text-amber-700">{isRecipeVisible ? 'Ukryj' : 'Pokaż'}</Text>
+        </Pressable>
+
+        {isRecipeVisible && (
+          <View className="mt-1">
+            {group.instructions.map((step, index) => (
+              <Text key={index} className="mt-1 text-sm text-slate-800">
+                {index + 1}. {step}
+              </Text>
+            ))}
+            {group.tips.map((tip, index) => (
+              <Text key={`tip-${index}`} className="mt-2 text-xs italic text-slate-600">
+                Wskazówka: {tip}
+              </Text>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );

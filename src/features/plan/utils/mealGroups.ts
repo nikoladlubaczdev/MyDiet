@@ -28,6 +28,8 @@ export interface MealGroup {
   eatenBy: PlanSide[];
   rows: IngredientRow[];
   macros: Partial<Record<PlanSide, MacroTotals>>;
+  instructions: string[];
+  tips: string[];
 }
 
 export interface MealSlotGroup {
@@ -40,6 +42,8 @@ interface PendingGroup {
   eatenBy: PlanSide[];
   rowsByKey: Map<string, IngredientRow>;
   macros: Partial<Record<PlanSide, MacroTotals>>;
+  instructions: string[];
+  tips: string[];
 }
 
 const byProduct = (a: IngredientRow, b: IngredientRow) => a.product.localeCompare(b.product, 'pl');
@@ -74,6 +78,8 @@ export function buildMealSlotGroups(
         eatenBy: [],
         rowsByKey: new Map<string, IngredientRow>(),
         macros: {},
+        instructions: recipe.instructions,
+        tips: recipe.tips ?? [],
       };
       group.eatenBy.push(side);
       group.macros[side] = {
@@ -103,6 +109,8 @@ export function buildMealSlotGroups(
       eatenBy: group.eatenBy,
       rows: [...group.rowsByKey.values()].sort(byProduct),
       macros: group.macros,
+      instructions: group.instructions,
+      tips: group.tips,
     }));
 
     return { slot, groups };
