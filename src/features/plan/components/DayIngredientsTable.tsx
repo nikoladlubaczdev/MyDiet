@@ -95,6 +95,20 @@ function RecipeTable({
       {isExpanded && (
         <>
           <View className="border-t border-amber-100 px-3 py-1.5">
+            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
+            {group.instructions.map((step, index) => (
+              <Text key={index} className="mt-1 text-sm text-slate-800">
+                {index + 1}. {step}
+              </Text>
+            ))}
+            {group.tips.map((tip, index) => (
+              <Text key={`tip-${index}`} className="mt-2 text-xs italic text-slate-600">
+                Wskazówka: {tip}
+              </Text>
+            ))}
+          </View>
+
+          <View className="border-t border-amber-100 px-3 py-1.5">
             <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
             {MACRO_ROWS.map(({ label, unit, read }) => (
               <View key={label} className="flex-row items-center py-0.5">
@@ -108,20 +122,6 @@ function RecipeTable({
                   );
                 })}
               </View>
-            ))}
-          </View>
-
-          <View className="border-t border-amber-100 px-3 py-1.5">
-            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
-            {group.instructions.map((step, index) => (
-              <Text key={index} className="mt-1 text-sm text-slate-800">
-                {index + 1}. {step}
-              </Text>
-            ))}
-            {group.tips.map((tip, index) => (
-              <Text key={`tip-${index}`} className="mt-2 text-xs italic text-slate-600">
-                Wskazówka: {tip}
-              </Text>
             ))}
           </View>
         </>
