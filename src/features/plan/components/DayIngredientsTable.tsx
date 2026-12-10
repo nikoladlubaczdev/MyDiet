@@ -94,8 +94,8 @@ function RecipeTable({
 
       {isExpanded && (
         <>
-          <View className="border-t border-amber-100 px-3 py-1.5">
-            <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Przygotowanie</Text>
+          <View className="border-t border-l-4 border-t-amber-100 border-l-emerald-400 bg-emerald-50 px-3 py-1.5">
+            <Text className="mb-1 text-xs font-bold uppercase text-emerald-800">Przygotowanie</Text>
             {group.instructions.map((step, index) => (
               <Text key={index} className="mt-1 text-sm text-slate-800">
                 {index + 1}. {step}
