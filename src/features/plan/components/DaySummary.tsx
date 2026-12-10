@@ -4,6 +4,8 @@ import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { getRecipeVariant, type PersonId, type Recipe } from '@/shared/types/recipe';
 import { usePlanStore, type MealPlan } from '../stores/usePlanStore';
 import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
+import { aggregateDayIngredients } from '../utils/aggregateDayIngredients';
+import { DayIngredientsTable } from './DayIngredientsTable';
 
 interface DaySummaryProps {
   selectedDate: string;
@@ -86,15 +88,20 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
     );
   }
 
+  const ingredientRows = aggregateDayIngredients(dayPlan, sides, personFor, recipes);
+
   return (
-    <View className="mx-2 mt-4 flex-row gap-2">
-      {sides.map((side) => (
-        <SummaryColumn
-          key={side}
-          name={nameFor(side).toUpperCase()}
-          totals={calculateTotals(dayPlan?.[side], personFor(side), recipes)}
-        />
-      ))}
+    <View>
+      <View className="mx-2 mt-4 flex-row gap-2">
+        {sides.map((side) => (
+          <SummaryColumn
+            key={side}
+            name={nameFor(side).toUpperCase()}
+            totals={calculateTotals(dayPlan?.[side], personFor(side), recipes)}
+          />
+        ))}
+      </View>
+      <DayIngredientsTable rows={ingredientRows} sides={sides} nameFor={nameFor} />
     </View>
   );
 }
