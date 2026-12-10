@@ -87,30 +87,6 @@ function RecipeTable({
       })}
 
       <View className="border-t border-amber-100 px-3 py-2">
-        <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
-        {MACRO_ROWS.map(({ label, unit, read }) => {
-          const values = columns.map((side) => {
-            const macros = group.macros[side];
-            return macros ? read(macros) : undefined;
-          });
-          const different = isShared && isDifferent(values);
-          return (
-            <View key={label} className="flex-row items-center py-1">
-              <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
-              {values.map((value, index) => (
-                <View key={columns[index]} className="w-16 items-center">
-                  <CellValue
-                    value={formatAmount(value, unit)}
-                    highlight={different && value !== undefined}
-                  />
-                </View>
-              ))}
-            </View>
-          );
-        })}
-      </View>
-
-      <View className="border-t border-amber-100 px-3 py-2">
         <Pressable
           onPress={() => setIsRecipeVisible((visible) => !visible)}
           accessibilityRole="button"
@@ -136,6 +112,30 @@ function RecipeTable({
             ))}
           </View>
         )}
+      </View>
+
+      <View className="border-t border-amber-100 px-3 py-2">
+        <Text className="mb-1 text-xs font-semibold uppercase text-slate-600">Makro</Text>
+        {MACRO_ROWS.map(({ label, unit, read }) => {
+          const values = columns.map((side) => {
+            const macros = group.macros[side];
+            return macros ? read(macros) : undefined;
+          });
+          const different = isShared && isDifferent(values);
+          return (
+            <View key={label} className="flex-row items-center py-1">
+              <Text className="flex-1 pr-2 text-xs text-slate-700">{label}</Text>
+              {values.map((value, index) => (
+                <View key={columns[index]} className="w-16 items-center">
+                  <CellValue
+                    value={formatAmount(value, unit)}
+                    highlight={different && value !== undefined}
+                  />
+                </View>
+              ))}
+            </View>
+          );
+        })}
       </View>
     </View>
   );
