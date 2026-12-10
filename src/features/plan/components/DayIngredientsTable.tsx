@@ -51,7 +51,13 @@ function RecipeTable({
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <View className="mt-2 rounded-lg border border-amber-100 bg-amber-50/50">
+    <Pressable
+      onPress={() => setIsExpanded((expanded) => !expanded)}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: isExpanded }}
+      accessibilityLabel={`${isExpanded ? 'Zwiń' : 'Rozwiń'} przepis: ${group.recipeName}`}
+      className="mt-2 rounded-lg border border-amber-100 bg-amber-50/50"
+    >
       <View className="flex-row items-center justify-between border-b border-amber-100 px-3 py-1.5">
         <Text className="flex-1 pr-2 text-sm font-bold text-amber-900">{group.recipeName}</Text>
         {isShared && <Text className="text-xs font-semibold text-emerald-700">wspólny</Text>}
@@ -120,17 +126,7 @@ function RecipeTable({
           </View>
         </>
       )}
-
-      <Pressable
-        onPress={() => setIsExpanded((expanded) => !expanded)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isExpanded }}
-        accessibilityLabel={`${isExpanded ? 'Zwiń' : 'Rozwiń'} przepis: ${group.recipeName}`}
-        className="items-center border-t border-amber-100 py-1.5"
-      >
-        <Text className="text-xs font-semibold text-amber-700">{isExpanded ? 'Zwiń' : 'Rozwiń'}</Text>
-      </Pressable>
-    </View>
+    </Pressable>
   );
 }
 
