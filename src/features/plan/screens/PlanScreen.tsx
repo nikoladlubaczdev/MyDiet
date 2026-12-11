@@ -174,10 +174,9 @@ export function PlanScreen() {
         {mode === 'summary' && (
           <DaySummary selectedDate={selectedDate} onGoToEdit={() => setMode('edit')} />
         )}
-        <SplitView
-          selectedDate={selectedDate}
-          onAddRecipe={mode === 'edit' ? handleOpenAddRecipe : undefined}
-        />
+        {mode === 'edit' && (
+          <SplitView selectedDate={selectedDate} onAddRecipe={handleOpenAddRecipe} />
+        )}
       </ScrollView>
 
       <AddRecipeBottomSheet

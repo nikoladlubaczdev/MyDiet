@@ -101,7 +101,7 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
           />
         ))}
       </View>
-      <DayIngredientsTable slots={slotGroups} sides={sides} nameFor={nameFor} />
+      <DayIngredientsTable date={selectedDate} slots={slotGroups} sides={sides} nameFor={nameFor} />
     </View>
   );
 }

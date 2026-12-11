@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import type { PlanSide } from '../hooks/useOwnPlanSide';
+import { usePlateStore } from '../stores/usePlateStore';
 import type { IngredientRow, MacroTotals, MealGroup, MealSlotGroup } from '../utils/mealGroups';
 
 interface DayIngredientsTableProps {
+  date: string;
   slots: MealSlotGroup[];
   sides: PlanSide[];
   nameFor: (side: PlanSide) => string;
@@ -37,14 +39,51 @@ function CellValue({ value, highlight }: { value: string; highlight: boolean }) 
   );
 }
 
+function IngredientLine({
+  plateKey,
+  row,
+  columns,
+  different,
+}: {
+  plateKey: string;
+  row: IngredientRow;
+  columns: PlanSide[];
+  different: boolean;
+}) {
+  const isChecked = usePlateStore((state) => state.checked[plateKey] === true);
+  const toggle = usePlateStore((state) => state.toggle);
+
+  return (
+    <Pressable
+      onPress={() => toggle(plateKey)}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isChecked }}
+      accessibilityLabel={`Wykreśl ${row.product}`}
+      className={`flex-row items-center px-3 py-1.5 ${isChecked ? 'opacity-40' : ''}`}
+    >
+      <Text className={`flex-1 pr-2 text-sm text-slate-800 ${isChecked ? 'line-through' : ''}`}>{row.product}</Text>
+      {columns.map((side) => {
+        const amount = row.amounts[side];
+        return (
+          <View key={side} className="w-16 items-center">
+            <CellValue value={formatAmount(amount, row.unit)} highlight={different && amount !== undefined} />
+          </View>
+        );
+      })}
+    </Pressable>
+  );
+}
+
 function RecipeTable({
   group,
   sides,
   nameFor,
+  keyPrefix,
 }: {
   group: MealGroup;
   sides: PlanSide[];
   nameFor: (side: PlanSide) => string;
+  keyPrefix: string;
 }) {
   const columns = sides.filter((side) => group.eatenBy.includes(side));
   const isShared = columns.length > 1;
@@ -60,7 +99,6 @@ function RecipeTable({
     >
       <View className="flex-row items-center justify-between border-b border-amber-100 px-3 py-1.5">
         <Text className="flex-1 pr-2 text-sm font-bold text-amber-900">{group.recipeName}</Text>
-        {isShared && <Text className="text-xs font-semibold text-emerald-700">wspólny</Text>}
       </View>
 
       <View className="flex-row items-center border-b border-amber-100 px-3 py-1">
@@ -72,25 +110,15 @@ function RecipeTable({
         ))}
       </View>
 
-      {group.rows.map((row: IngredientRow) => {
-        const different = isShared && isDifferent(columns.map((side) => row.amounts[side]));
-        return (
-          <View key={row.key} className="flex-row items-center px-3 py-1.5">
-            <Text className="flex-1 pr-2 text-sm text-slate-800">{row.product}</Text>
-            {columns.map((side) => {
-              const amount = row.amounts[side];
-              return (
-                <View key={side} className="w-16 items-center">
-                  <CellValue
-                    value={formatAmount(amount, row.unit)}
-                    highlight={different && amount !== undefined}
-                  />
-                </View>
-              );
-            })}
-          </View>
-        );
-      })}
+      {group.rows.map((row: IngredientRow) => (
+        <IngredientLine
+          key={row.key}
+          plateKey={`${keyPrefix}|${row.key}`}
+          row={row}
+          columns={columns}
+          different={isShared && isDifferent(columns.map((side) => row.amounts[side]))}
+        />
+      ))}
 
       {isExpanded && (
         <>
@@ -137,7 +165,7 @@ function RecipeTable({
   );
 }
 
-export function DayIngredientsTable({ slots, sides, nameFor }: DayIngredientsTableProps) {
+export function DayIngredientsTable({ date, slots, sides, nameFor }: DayIngredientsTableProps) {
   if (slots.length === 0) {
     return null;
   }
@@ -148,7 +176,13 @@ export function DayIngredientsTable({ slots, sides, nameFor }: DayIngredientsTab
         <View key={slot} className="mt-2">
           <Text className="py-1 text-center text-sm font-bold uppercase tracking-wide text-amber-700">{slot}</Text>
           {groups.map((group) => (
-            <RecipeTable key={group.recipeId} group={group} sides={sides} nameFor={nameFor} />
+            <RecipeTable
+              key={group.recipeId}
+              group={group}
+              sides={sides}
+              nameFor={nameFor}
+              keyPrefix={`${date}|${slot}|${group.recipeId}`}
+            />
           ))}
         </View>
       ))}
