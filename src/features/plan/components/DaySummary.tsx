@@ -4,6 +4,8 @@ import { useRecipes } from '@/features/recipes/hooks/useRecipes';
 import { getRecipeVariant, type PersonId, type Recipe } from '@/shared/types/recipe';
 import { usePlanStore, type MealPlan } from '../stores/usePlanStore';
 import { useOwnPlanSide } from '../hooks/useOwnPlanSide';
+import { buildMealSlotGroups } from '../utils/mealGroups';
+import { DayIngredientsTable } from './DayIngredientsTable';
 
 interface DaySummaryProps {
   selectedDate: string;
@@ -86,6 +88,8 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
     );
   }
 
+  const slotGroups = buildMealSlotGroups(dayPlan, sides, personFor, recipes);
+
   return (
     <View>
       <View className="mx-2 mt-4 flex-row gap-2">
@@ -97,6 +101,7 @@ export function DaySummary({ selectedDate, onGoToEdit }: DaySummaryProps) {
           />
         ))}
       </View>
+      <DayIngredientsTable slots={slotGroups} sides={sides} nameFor={nameFor} />
     </View>
   );
 }
