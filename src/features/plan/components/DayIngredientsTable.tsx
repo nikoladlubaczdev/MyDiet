@@ -60,7 +60,6 @@ function RecipeTable({
     >
       <View className="flex-row items-center justify-between border-b border-amber-100 px-3 py-1.5">
         <Text className="flex-1 pr-2 text-sm font-bold text-amber-900">{group.recipeName}</Text>
-        {isShared && <Text className="text-xs font-semibold text-emerald-700">wspólny</Text>}
       </View>
 
       <View className="flex-row items-center border-b border-amber-100 px-3 py-1">
